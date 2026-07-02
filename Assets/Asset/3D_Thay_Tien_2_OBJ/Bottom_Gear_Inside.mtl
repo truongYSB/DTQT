@@ -1,0 +1,14 @@
+# Blender 5.0.1 MTL File: '3D_Thay_Tien_2.blend'
+# www.blender.org
+
+newmtl Bottom_Gear_Inside
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd C:/Bottom_Gear_Inside_BaseColor.<UDIM>.jpg
+map_Ns C:/Bottom_Gear_Inside_Roughness.<UDIM>.jpg
+map_refl C:/Bottom_Gear_Inside_Metallic.<UDIM>.jpg
+map_d C:/Bottom_Gear_Inside_Alpha.<UDIM>.jpg
+map_Bump -bm 1.000000 C:/Bottom_Gear_Inside_Normal.<UDIM>.jpg
