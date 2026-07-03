@@ -1,39 +1,55 @@
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
-using uPLibrary.Networking.M2Mqtt;
-using uPLibrary.Networking.M2Mqtt.Messages;
+using System.Runtime.InteropServices; // Thư viện bắt buộc để dùng DllImport
 
 public class PLCManager : MonoBehaviour
 {
-    public static PLCManager Instance; // Để các script khác gọi dễ dàng
-
-    private MqttClient client;
+    public static PLCManager Instance; 
     public Dictionary<string, bool> switchStates = new Dictionary<string, bool>();
+
+    // Khai báo các hàm ngoại từ file MQTTBridge.jslib
+    [DllImport("__Internal")]
+    private static extern void ConnectMQTT(string brokerUrl, string topic);
+
+    [DllImport("__Internal")]
+    private static extern void PublishMQTT(string topic, string message);
 
     void Awake() { Instance = this; }
 
     void Start()
     {
-        client = new MqttClient("172.18.52.110", 1884, false, null, null, MqttSslProtocols.None);
-        client.Connect(System.Guid.NewGuid().ToString());
-        client.Subscribe(new string[] { "iot/plc/status" }, new byte[] { MqttMsgBase.QOS_LEVEL_EXACTLY_ONCE });
-        client.MqttMsgPublishReceived += OnMessageReceived;
+        // VỚI WEBGL, PHẢI DÙNG GIAO THỨC WS (WebSockets) VÀ PORT 9001
+        string brokerUrl = "ws://172.18.52.110:9001"; 
+        string listenTopic = "iot/plc/status";
+
+        // Lệnh này báo cho Unity: Chỉ chạy hàm ConnectMQTT khi đã Build ra WebGL
+        #if UNITY_WEBGL && !UNITY_EDITOR
+            ConnectMQTT(brokerUrl, listenTopic);
+        #else
+            Debug.LogWarning("Tính năng MQTT WebSockets chỉ hoạt động khi Build ra trình duyệt Web!");
+        #endif
     }
 
-    public void SendCommand(string command) // VD: "M2_ON"
+    public void SendCommand(string command) 
     {
-        client.Publish("iot/plc/control", Encoding.UTF8.GetBytes(command), MqttMsgBase.QOS_LEVEL_EXACTLY_ONCE, false);
+        #if UNITY_WEBGL && !UNITY_EDITOR
+            PublishMQTT("iot/plc/control", command);
+        #else
+            // Giả lập log khi test trong Editor
+            Debug.Log($"[Giả lập Web] Đã gửi lệnh: {command}"); 
+        #endif
     }
 
-    void OnMessageReceived(object sender, MqttMsgPublishEventArgs e)
+    // Hàm này sẽ được JavaScript tự động gọi tới khi có tin nhắn từ PLC
+    public void OnMessageReceivedWebGL(string msg)
     {
-        string msg = Encoding.UTF8.GetString(e.Message); // "M2_ON"
         string[] parts = msg.Split('_');
+        if (parts.Length < 2) return;
+
         string name = parts[0];
         bool isOn = (parts[1] == "ON");
 
-        switchStates[name] = isOn; // Cập nhật trạng thái vào bộ nhớ
+        switchStates[name] = isOn; 
         Debug.Log($"Trạng thái {name} đã cập nhật: {isOn}");
     }
 }
