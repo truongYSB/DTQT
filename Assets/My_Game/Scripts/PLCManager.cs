@@ -19,7 +19,7 @@ public class PLCManager : MonoBehaviour
     void Start()
     {
         // VỚI WEBGL, PHẢI DÙNG GIAO THỨC WS (WebSockets) VÀ PORT 9001
-        string brokerUrl = "ws://172.18.52.110:9001"; 
+        string brokerUrl = "ws://172.18.0.252:9001"; 
         string listenTopic = "iot/plc/status";
 
         // Lệnh này báo cho Unity: Chỉ chạy hàm ConnectMQTT khi đã Build ra WebGL
@@ -28,6 +28,7 @@ public class PLCManager : MonoBehaviour
         #else
             Debug.LogWarning("Tính năng MQTT WebSockets chỉ hoạt động khi Build ra trình duyệt Web!");
         #endif
+
     }
 
     public void SendCommand(string command) 

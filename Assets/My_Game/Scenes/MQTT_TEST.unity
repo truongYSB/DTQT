@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 92991389}
   - component: {fileID: 92991388}
+  - component: {fileID: 92991390}
   m_Layer: 0
   m_Name: MQTT_Manager
   m_TagString: Untagged
@@ -147,9 +148,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b87f3a3a42fd9340a8aaf9126dcf1da, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UnityIoTControl
+  m_EditorClassIdentifier: Assembly-CSharp::TestConnect
   lightH2: {fileID: 0}
-  brokerIP: 172.18.52.110
+  brokerIP: 172.18.21.84
   brokerPort: 1884
   topicControl: iot/plc/light
 --- !u!4 &92991389
@@ -167,6 +168,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &92991390
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 92991387}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d072f7d57a43e8c4c80a03244c7f0b01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PLCManager
 --- !u!1 &367700480
 GameObject:
   m_ObjectHideFlags: 0

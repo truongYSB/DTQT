@@ -10,7 +10,7 @@ public class TestConnect : MonoBehaviour
     public LightController lightH2; // Kéo component LightController vào đây trong Inspector
 
     [Header("MQTT Broker Settings")]
-    public string brokerIP = "172.18.52.110"; // IP của máy chạy Mosquitto
+    public string brokerIP = "172.18.21.84"; // IP của máy chạy Mosquitto
     public int brokerPort = 1884;
     public string topicControl = "iot/plc/light";
 
@@ -44,13 +44,13 @@ public class TestConnect : MonoBehaviour
         }
         catch (Exception e)
         {
-            Debug.LogError("Lỗi kết nối Broker: " + e.Message);
+            Debug.LogError("Lỗi kết nối Broker: " + brokerIP + ":" + brokerPort + " - " + e.Message);
         }
     }
 
     public void M2()
     {
-        // isM2On = !isM2On;
+        isM2On = !isM2On;
         string command = isM2On ? "M2_ON" : "M2_OFF";
         client.Publish("iot/plc/control", Encoding.UTF8.GetBytes(command), MqttMsgBase.QOS_LEVEL_EXACTLY_ONCE, false);
         Debug.Log("Đã gửi lệnh: " + command);
@@ -58,7 +58,7 @@ public class TestConnect : MonoBehaviour
 
     public void M3()
     {
-        // isM3On = !isM3On; // Đảo trạng thái sau khi gửi lệnh
+        isM3On = !isM3On; // Đảo trạng thái sau khi gửi lệnh
         string command = isM3On ? "M3_ON" : "M3_OFF";
         // Gửi lệnh ON để ngắt mạch
         client.Publish("iot/plc/control", Encoding.UTF8.GetBytes(command), MqttMsgBase.QOS_LEVEL_EXACTLY_ONCE, false);
@@ -79,14 +79,16 @@ public class TestConnect : MonoBehaviour
         //     bool isOn = (state == "ON");
         //     lightH2.SetLightState(isOn); // Gọi hàm đổi màu
         // }
-        if(switchName == "M2")
-        {
-            isM2On = (state == "ON");
-        }
-        else if(switchName == "M3")
-        {
-            isM3On = (state == "ON");
-        }
+
+        
+        // if(switchName == "M2")
+        // {
+        //     isM2On = (state == "ON");
+        // }
+        // else if(switchName == "M3")
+        // {
+        //     isM3On = (state == "ON");
+        // }
         Debug.Log("Đã nhận phản hồi từ PLC: " + msg);
     }
 
