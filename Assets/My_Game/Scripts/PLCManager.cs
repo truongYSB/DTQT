@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using System.Runtime.InteropServices; // Thư viện bắt buộc để dùng DllImport
+using System; // Thư viện bắt buộc để dùng Action
 
 public class PLCManager : MonoBehaviour
 {
@@ -14,13 +15,15 @@ public class PLCManager : MonoBehaviour
     [DllImport("__Internal")]
     private static extern void PublishMQTT(string topic, string message);
 
+    //Tạo thông báo khi nhận được tin nhắn từ PLC
+    public Action OnStateUpdated;
     void Awake() { Instance = this; }
 
     void Start()
     {
-        // VỚI WEBGL, PHẢI DÙNG GIAO THỨC WS (WebSockets) VÀ PORT 9001
-        string brokerUrl = "ws://172.18.0.252:9001"; 
-        string listenTopic = "iot/plc/status";
+        // VỚI WEBGL, PHẢI DÙNG GIAO THỨC WS (WebSockets)
+        string brokerUrl = "wss://broker.emqx.io:8084/mqtt"; 
+        string listenTopic = "iot/lab602/dieu_khien_plc/status";
 
         // Lệnh này báo cho Unity: Chỉ chạy hàm ConnectMQTT khi đã Build ra WebGL
         #if UNITY_WEBGL && !UNITY_EDITOR
@@ -34,7 +37,7 @@ public class PLCManager : MonoBehaviour
     public void SendCommand(string command) 
     {
         #if UNITY_WEBGL && !UNITY_EDITOR
-            PublishMQTT("iot/plc/control", command);
+            PublishMQTT("iot/lab602/dieu_khien_plc/control", command);
         #else
             // Giả lập log khi test trong Editor
             Debug.Log($"[Giả lập Web] Đã gửi lệnh: {command}"); 
@@ -52,5 +55,7 @@ public class PLCManager : MonoBehaviour
 
         switchStates[name] = isOn; 
         Debug.Log($"Trạng thái {name} đã cập nhật: {isOn}");
+        // Gọi thông báo cho các script khác biết là đã có trạng thái mới
+        OnStateUpdated?.Invoke();
     }
 }
