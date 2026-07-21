@@ -1,24 +1,64 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class UnityIoTControl : MonoBehaviour
 {
-    public void ToggleSwitch(string switchName)
+    [Header("Cấu Hình Công Tắc")]
+    [Tooltip("Tên của công tắc này (vd: M0, M1)")]
+    public string switchName; 
+    
+    private Image buttonImage;
+
+    void Start()
     {
-        // 1. Hỏi PLCManager xem trạng thái HIỆN TẠI của công tắc này là gì
-        bool currentState = false; // Mặc định là tắt nếu chưa có dữ liệu
-        
+        // Tự động lấy component Image ngay khi bắt đầu game để lưu lại
+        buttonImage = GetComponent<Image>();
+    }
+
+    // Gắn hàm này vào sự kiện OnClick() của Button
+    public void ToggleSwitch()
+    {
+        // 1. Hỏi trạng thái từ PLCManager
+        bool currentState = false; 
         if (PLCManager.Instance.switchStates.ContainsKey(switchName))
         {
             currentState = PLCManager.Instance.switchStates[switchName];
         }
 
-        // 2. Lật ngược trạng thái thực tế đó để tạo lệnh mới
+        // 2. Lật trạng thái và tạo lệnh
         bool targetState = !currentState;
         string command = targetState ? $"{switchName}_ON" : $"{switchName}_OFF";
         
-        // 3. Gửi lệnh đi
+        // 3. Đổi màu
+        if (buttonImage != null)
+        {
+            buttonImage.color = targetState ? Color.green : Color.red;
+        }
+
+        // 4. Gửi lệnh
         PLCManager.Instance.SendCommand(command);
+        Debug.Log($"Đang gửi lệnh: {command}");
+    }
+
+    // ===============================================
+    // HÀM MỚI: DÙNG ĐỂ ÉP TẮT TỪ XA KHI RESET BƯỚC
+    // ===============================================
+    public void ForceTurnOff()
+    {
+        // Đổi màu giao diện về Đỏ
+        if (buttonImage != null)
+        {
+            buttonImage.color = Color.red;
+        }
+
+        // Gửi lệnh tắt xuống hệ thống
+        string command = $"{switchName}_OFF";
         
-        Debug.Log($"Đang gửi lệnh: {command} (Dựa trên trạng thái thực tế từ PLC)");
+        if (PLCManager.Instance != null)
+        {
+            PLCManager.Instance.SendCommand(command);
+        }
+        
+        Debug.Log($"[Hệ thống] Ép tắt công tắc: {command}");
     }
 }
