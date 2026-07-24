@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &203906111835716596
+--- !u!1 &2900491402857826331
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 6426443228790949892}
-  - component: {fileID: -7629661979277212862}
-  - component: {fileID: 1547303761033814055}
+  - component: {fileID: 7848274779820081765}
+  - component: {fileID: 2474132278126595315}
+  - component: {fileID: 8368199420570989442}
   m_Layer: 0
   m_Name: Wire
   m_TagString: Untagged
@@ -18,29 +18,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &6426443228790949892
+--- !u!4 &7848274779820081765
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 203906111835716596}
+  m_GameObject: {fileID: 2900491402857826331}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 384.8744, y: 0, z: 36584.816}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.52663, y: -0, z: 61.83241}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!120 &-7629661979277212862
+--- !u!120 &2474132278126595315
 LineRenderer:
   serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 203906111835716596}
+  m_GameObject: {fileID: 2900491402857826331}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -59,7 +59,7 @@ LineRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: 2100000, guid: 776f124c57c49564d86b2c2cbe82dc26, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -84,7 +84,6 @@ LineRenderer:
   m_MaskInteraction: 0
   m_Positions:
   - {x: 0, y: 0, z: 0}
-  - {x: 0, y: 0, z: 1}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 1
@@ -93,7 +92,7 @@ LineRenderer:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 0.059221268
+        value: 0.055652384
         inSlope: 0
         outSlope: 0
         tangentMode: 0
@@ -143,20 +142,17 @@ LineRenderer:
   m_UseWorldSpace: 1
   m_Loop: 0
   m_ApplyActiveColorSpace: 1
---- !u!114 &1547303761033814055
+--- !u!114 &8368199420570989442
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 203906111835716596}
+  m_GameObject: {fileID: 2900491402857826331}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0828197a45aaa0d40b66b1dd3f1a7c61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Wire
-  currentTerminal_A: {fileID: 0}
-  currentTerminal_B: {fileID: 0}
-  greenMaterial: {fileID: 2100000, guid: 776f124c57c49564d86b2c2cbe82dc26, type: 2}
-  redMaterial: {fileID: 2100000, guid: 1a26ffe4a9246dd479d4cedbbf75b383, type: 2}
-  isConnectedValid: 0
+  startTerminal: {fileID: 0}
+  endTerminal: {fileID: 0}

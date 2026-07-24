@@ -27,7 +27,7 @@ public void TurnOffAllLights()
 }
 
 # RenderTextureWiring
-Để bắn được raycast qua panel
+Để bắn được raycast qua panel (UI)
 
 
 

@@ -1,110 +1,98 @@
 using UnityEngine;
-using UnityEngine.EventSystems; // Bắt buộc cho UI
-using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 public class RenderTextureWiring : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
 {
-    [Header("--- CAMERAS ---")]
-    [Tooltip("Camera đang quay không gian chứa PLC và Terminals")]
+    [Header("--- CAMERAS & PREFAB ---")]
     public Camera renderCamera; 
+    [Tooltip("Kéo Prefab sợi dây mới vào đây")]
+    public GameObject wirePrefab; 
+    [Tooltip("Chọn Layer TerminalLayer mà bạn đã tạo cho các cọc cắm")]
+    public LayerMask terminalLayer; 
 
     private RectTransform rectTransform;
-    
-    // Lưu trữ thông tin tương tự như cách bạn làm trong Terminal
-    private Terminal currentSourceTerminal;
-    private Wire currentDraggingWire;
+    private Terminal startingTerminal;
+    private Wire currentDrawingWire;
 
     void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
     }
 
-    // 1. KHI VỪA BẤM CHUỘT XUỐNG RAW IMAGE
+    // 1. KHI BẤM CHUỘT
     public void OnPointerDown(PointerEventData eventData)
     {
         Ray ray = GetRayFromRenderTexture(eventData);
         
-        if (Physics.Raycast(ray, out RaycastHit hit))
+        if (Physics.Raycast(ray, out RaycastHit hit, 100f, terminalLayer))
         {
             Terminal hitTerminal = hit.collider.GetComponent<Terminal>();
             
-            // Nếu bấm trúng cục nguồn và cục nguồn đó có chứa WirePrefab
-            if (hitTerminal != null && hitTerminal.wirePrefab != null)
+            if (hitTerminal != null)
             {
-                currentSourceTerminal = hitTerminal;
+                startingTerminal = hitTerminal;
                 
-                // Sinh ra dây và gắn đầu A vào cọc
-                currentDraggingWire = Instantiate(hitTerminal.wirePrefab, hitTerminal.transform.position, Quaternion.identity);
-                currentDraggingWire.AttachEndToTerminal(WireEnd.A, currentSourceTerminal);
+                // Sinh ra dây và đặt tạm tại cọc xuất phát
+                GameObject wireObj = Instantiate(wirePrefab, startingTerminal.transform.position, Quaternion.identity);
+                currentDrawingWire = wireObj.GetComponent<Wire>();
+                currentDrawingWire.SetPositions(startingTerminal.transform.position, startingTerminal.transform.position);
             }
         }
     }
 
-    // 2. KHI GIỮ VÀ KÉO CHUỘT TRÊN RAW IMAGE
+    // 2. KHI KÉO CHUỘT
     public void OnDrag(PointerEventData eventData)
     {
-        if (currentDraggingWire != null)
+        if (currentDrawingWire != null && startingTerminal != null)
         {
             Ray ray = GetRayFromRenderTexture(eventData);
-            
-            // Tạo một mặt phẳng ảo tại vị trí cọc A để dây bám theo (tránh dây bị bay lung tung trong 3D)
-            Plane plane = new Plane(renderCamera.transform.forward, currentSourceTerminal.transform.position);
+            Plane plane = new Plane(-renderCamera.transform.forward, startingTerminal.transform.position);
             
             if (plane.Raycast(ray, out float distance))
             {
                 Vector3 endPos = ray.GetPoint(distance);
-                currentDraggingWire.SetFreeEndWorldLocation(WireEnd.B, endPos);
+                currentDrawingWire.SetPositions(startingTerminal.transform.position, endPos);
             }
         }
     }
 
-    // 3. KHI NHẢ CHUỘT RA
+    // 3. KHI NHẢ CHUỘT
     public void OnPointerUp(PointerEventData eventData)
     {
-        if (currentDraggingWire != null)
+        if (currentDrawingWire != null)
         {
             Ray ray = GetRayFromRenderTexture(eventData);
             
-            if (Physics.Raycast(ray, out RaycastHit hit))
+            if (Physics.Raycast(ray, out RaycastHit hit, 100f, terminalLayer))
             {
-                Terminal targetTerminal = hit.collider.GetComponent<Terminal>();
+                Terminal endingTerminal = hit.collider.GetComponent<Terminal>();
 
-                // Nếu nhả chuột trúng cọc đích hợp lệ
-                if (targetTerminal != null && targetTerminal != currentSourceTerminal)
+                if (endingTerminal != null && endingTerminal != startingTerminal)
                 {
-                    currentDraggingWire.AttachEndToTerminal(WireEnd.B, targetTerminal);
-                    currentDraggingWire = null;
-                    currentSourceTerminal = null;
+                    // Chốt dây và tự động gọi Manager chấm điểm
+                    currentDrawingWire.SetupWire(startingTerminal, endingTerminal);
+                    currentDrawingWire = null;
+                    startingTerminal = null;
                     return;
                 }
             }
 
-            // Nếu nhả trượt ra ngoài -> Xóa dây
-            Destroy(currentDraggingWire.gameObject);
-            currentDraggingWire = null;
-            currentSourceTerminal = null;
+            // Nếu thả trượt, tự xóa dây đang vẽ dở
+            Destroy(currentDrawingWire.gameObject);
+            currentDrawingWire = null;
+            startingTerminal = null;
         }
     }
 
-    // ==========================================
-    // HÀM TOÁN HỌC: ĐỔI TỌA ĐỘ CHUỘT THÀNH TIA RAY
-    // ==========================================
     private Ray GetRayFromRenderTexture(PointerEventData eventData)
     {
-        // 1. Lấy tọa độ local của chuột trên cái RawImage
         RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            rectTransform, 
-            eventData.position, 
-            eventData.pressEventCamera, 
-            out Vector2 localCursor
-        );
+            rectTransform, eventData.position, eventData.pressEventCamera, out Vector2 localCursor);
 
-        // 2. Đổi tọa độ local thành dạng chuẩn hóa từ 0.0 đến 1.0 (UV Coordinates)
         Rect rect = rectTransform.rect;
         float normalizedX = (localCursor.x - rect.x) / rect.width;
         float normalizedY = (localCursor.y - rect.y) / rect.height;
 
-        // 3. Yêu cầu Camera phụ bắn tia từ tọa độ chuẩn hóa đó
         return renderCamera.ViewportPointToRay(new Vector3(normalizedX, normalizedY, 0));
     }
 }

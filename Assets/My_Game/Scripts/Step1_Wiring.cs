@@ -4,9 +4,8 @@ public class Step1_Wiring : GameStep
 {
     public override void EvaluateStep()
     {
-        // Hỏi CircuitManager xem mạch đã cắm đủ và chuẩn chưa
-        // (Bạn cần viết thêm hàm IsCircuitValid() trả về bool trong CircuitManager)
-        bool isWiredCorrectly = CircuitManager.Instance.IsCircuitValid();
+        // Lấy trực tiếp trạng thái hoàn thành đã được WiringManager xác nhận
+        bool isWiredCorrectly = CircuitManager.Instance.isStep1Completed;
 
         if (isWiredCorrectly)
         {

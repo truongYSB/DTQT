@@ -13,6 +13,23 @@ public class UnityIoTControl : MonoBehaviour
     {
         // Tự động lấy component Image ngay khi bắt đầu game để lưu lại
         buttonImage = GetComponent<Image>();
+
+        // ===============================================
+        // CODE THÊM MỚI: KIỂM TRA VÀ GÁN MÀU NGAY KHI LOAD GAME
+        // ===============================================
+        bool initialState = false; 
+        
+        // Cần đảm bảo PLCManager.Instance đã tồn tại để tránh lỗi NullReference
+        if (PLCManager.Instance != null && PLCManager.Instance.switchStates.ContainsKey(switchName))
+        {
+            initialState = PLCManager.Instance.switchStates[switchName];
+        }
+
+        if (buttonImage != null)
+        {
+            // Trạng thái true (ON) -> Xanh, false (OFF) -> Đỏ
+            buttonImage.color = initialState ? Color.green : Color.red; 
+        }
     }
 
     // Gắn hàm này vào sự kiện OnClick() của Button
