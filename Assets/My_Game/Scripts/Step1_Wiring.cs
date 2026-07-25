@@ -4,8 +4,8 @@ public class Step1_Wiring : GameStep
 {
     public override void EvaluateStep()
     {
-        // Lấy trực tiếp trạng thái hoàn thành đã được WiringManager xác nhận
-        bool isWiredCorrectly = CircuitManager.Instance.isStep1Completed;
+        // Lấy trực tiếp trạng thái hoàn thành từ biến mới isStep1Done thay vì tên cũ
+        bool isWiredCorrectly = CircuitManager.Instance.isStep1Done;
 
         if (isWiredCorrectly)
         {

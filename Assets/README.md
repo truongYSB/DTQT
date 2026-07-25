@@ -50,3 +50,5 @@ public void TurnOffAllLights()
 - Khi các dây được nối với nhau thì kiểm tra xem có khớp với recipe không, nếu có thì biến bool tương ứng với công thức đó thành true, dây để màu xanh, nếu false thì dây sẽ để màu đỏ và biến mất sau 10s.
 - Nếu tiếp tục đấu nối dây trùng với bước đã làm thì xóa phần vừa nối đi, chỉ giữ lại 1 dây nối.
 - Chạy hàm kiểm tra mỗi khi đấu nối thêm một dây bất kỳ.
+
+##
