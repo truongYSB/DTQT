@@ -57,7 +57,13 @@ public class CircuitManager : MonoBehaviour
         // 1. Cập nhật cờ nội bộ
         isStep1Done = true;
 
-        // 2. Yêu cầu StepManager tự động duyệt lại danh sách 'steps' (gọi EvaluateStep của Step1_Wiring)
+        // 2. Cập nhật điểm ngay lập tức cho UI
+        if (CodeGrader.Instance != null)
+        {
+            CodeGrader.Instance.UpdateScoreDisplay();
+        }
+
+        // 3. Yêu cầu StepManager tự động duyệt lại danh sách 'steps' (gọi EvaluateStep của Step1_Wiring)
         if (StepManager.Instance != null)
         {
             StepManager.Instance.CheckAllSteps();
