@@ -1,3 +1,5 @@
+# URL
+string brokerUrl = "ws://103.238.69.131:8080/plc2";
 # GameStep.cs 
 Đây là lớp cha xử lý việc đổi màu Button. Mọi script của các bước (1, 2, 3...) đều sẽ kế thừa từ script này để tự động có tính năng UI.
 # StepManager.cs

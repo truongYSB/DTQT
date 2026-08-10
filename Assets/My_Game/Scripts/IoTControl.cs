@@ -9,44 +9,66 @@ public class UnityIoTControl : MonoBehaviour
 
     private Image buttonImage;
 
-    void Start()
+    private void Awake()
     {
         buttonImage = GetComponent<Image>();
+    }
 
-        bool initialState = false;
+    private void OnEnable()
+    {
+        // Đăng ký lắng nghe phản hồi từ PLCManager giống như LightController
+        Invoke(nameof(SubscribeToEvent), 0.1f);
+    }
 
-        if (PLCManager.Instance != null && PLCManager.Instance.switchStates.ContainsKey(switchName))
+    private void SubscribeToEvent()
+    {
+        if (PLCManager.Instance != null)
         {
-            initialState = PLCManager.Instance.switchStates[switchName];
+            PLCManager.Instance.OnStateUpdated += UpdateUIState;
+            UpdateUIState(); // Cập nhật giao diện ngay khi bật
+        }
+    }
+
+    private void OnDisable()
+    {
+        // Hủy đăng ký khi Object bị ẩn/hủy
+        if (PLCManager.Instance != null)
+        {
+            PLCManager.Instance.OnStateUpdated -= UpdateUIState;
+        }
+    }
+
+    /// <summary>
+    /// Đồng bộ màu sắc nút bấm dựa theo trạng thái THỰC TẾ từ PLC trả về
+    /// </summary>
+    public void UpdateUIState()
+    {
+        bool currentState = false;
+        if (PLCManager.Instance != null && PLCManager.Instance.switchStates.TryGetValue(switchName, out bool state))
+        {
+            currentState = state;
         }
 
         if (buttonImage != null)
         {
-            buttonImage.color = initialState ? Color.green : Color.red;
+            buttonImage.color = currentState ? Color.green : Color.red;
         }
     }
 
     public void ToggleSwitch()
     {
-        // ===============================================
-        // ĐÃ SỬA: Gọi hàm CanInteractWithButtons() thay vì AreAllStepsCompleted()
-        // ===============================================
+        // Kiểm tra điều kiện tiến trình trước khi cho phép bấm
         if (StepManager.Instance != null && !StepManager.Instance.CanInteractWithButtons())
         {
-            // Báo lỗi và tự tắt sau 4 giây thông qua CircuitManager
             if (CircuitManager.Instance != null)
             {
                 CircuitManager.Instance.ShowWarningTemporary("Từ chối thao tác: Vui lòng hoàn thành tất cả các bước trước!", 4f);
             }
-
-            return; // Khóa lệnh lật công tắc, không chạy code bên dưới
+            return; 
         }
 
-        // ===============================================
-        // MÃ XỬ LÝ LẬT CÔNG TẮC CŨ (Giữ nguyên)
-        // ===============================================
         bool currentState = false;
-        if (PLCManager.Instance.switchStates.ContainsKey(switchName))
+        if (PLCManager.Instance != null && PLCManager.Instance.switchStates.ContainsKey(switchName))
         {
             currentState = PLCManager.Instance.switchStates[switchName];
         }
@@ -54,22 +76,21 @@ public class UnityIoTControl : MonoBehaviour
         bool targetState = !currentState;
         string command = targetState ? $"{switchName}_ON" : $"{switchName}_OFF";
 
-        if (buttonImage != null)
+        // Gửi lệnh xuống Gateway
+        if (PLCManager.Instance != null)
         {
-            buttonImage.color = targetState ? Color.green : Color.red;
+            PLCManager.Instance.SendCommand(command);
         }
 
-        PLCManager.Instance.SendCommand(command);
-        Debug.Log($"Đang gửi lệnh: {command}");
+        Debug.Log($"Đang gửi lệnh điều khiển: {command}");
+
+        // LƯU Ý: Không gán buttonImage.color ở đây nữa!
+        // Màu sắc nút bấm sẽ tự động nhảy theo kết quả thực tế từ PLC trả về thông qua hàm UpdateUIState().
+        // Nếu PLC bị Timeout (bật thất bại), màu nút sẽ tự động giữ nguyên hoặc trả về màu Đỏ (OFF).
     }
 
     public void ForceTurnOff()
     {
-        if (buttonImage != null)
-        {
-            buttonImage.color = Color.red;
-        }
-
         string command = $"{switchName}_OFF";
 
         if (PLCManager.Instance != null)

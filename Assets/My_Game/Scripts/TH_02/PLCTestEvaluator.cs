@@ -6,8 +6,9 @@ public class PLCTestEvaluator : MonoBehaviour
     public static PLCTestEvaluator Instance;
 
     [Header("--- THÔNG SỐ ĐỢI (Giây) ---")]
-    public float timeoutLimit = 5.0f;
-    // THÊM BIẾN NÀY: Cờ báo hiệu Gateway đã làm xong
+    // 1. [QUAN TRỌNG] Tăng timeout lên 15 giây để chờ cáp RS-422
+    public float timeoutLimit = 15.0f; 
+    
     private bool isActionCompleted = false;
     private bool isY1On = false;
     private bool isY2On = false;
@@ -30,13 +31,9 @@ public class PLCTestEvaluator : MonoBehaviour
             PLCManager.Instance.OnRawMessageReceived -= UpdateHardwareState;
     }
 
-    // Lắng nghe trạng thái Y từ Gateway gửi về để cập nhật biến nội bộ
     private void UpdateHardwareState(string msg)
     {
-        // 1. Dọn dẹp khoảng trắng và ký tự ẩn
         string cleanMsg = msg.Trim();
-
-        // 2. In ra Console để theo dõi Unity có thực sự nhận được MQTT không
         Debug.Log($"[MQTT NHẬN ĐƯỢC]: '{cleanMsg}'");
 
         if (cleanMsg == "Y1_ON") isY1On = true;
@@ -52,75 +49,91 @@ public class PLCTestEvaluator : MonoBehaviour
 
     public void StartEvaluation()
     {
-        // 1. Dừng ngay lập tức mọi luồng Test cũ đang chạy dở (nếu bạn lỡ bấm nút Test nhiều lần liên tiếp)
         StopAllCoroutines();
 
-        // 2. Gửi lệnh yêu cầu Node.js xóa sạch các lệnh đang kẹt trong hàng đợi
         if (PLCManager.Instance != null)
         {
             PLCManager.Instance.SendCommand("CLEAR_QUEUE");
         }
 
-        // 3. Bắt đầu luồng Test mới một cách sạch sẽ
         StartCoroutine(RunTestCasesRoutine());
     }
 
     // ==========================================
-    // 1. KỊCH BẢN CHẠY TEST MỚI (CỰC KỲ GỌN NHẸ)
+    // 1. KỊCH BẢN CHẠY TEST ĐÃ BỔ SUNG CHỐT CHẶN AN TOÀN
     // ==========================================
     private IEnumerator RunTestCasesRoutine()
     {
         CodeGrader.Instance.ProcessLocalTestResult("TEST_START");
         Debug.Log("🚀 BẮT ĐẦU CHẠY TEST CASE ĐÁNH GIÁ LADDER...");
 
+        WaitForSeconds stepDelay = new WaitForSeconds(1.0f);
+
         // BƯỚC 1: Reset Hệ thống
         yield return SendBatchAndWait("M0_OFF,M1_OFF,M2_ON");
+        if (!isActionCompleted) yield break; // 2. [QUAN TRỌNG] Hủy test ngay lập tức nếu bị Timeout
         if (!CheckExpected(false, false, "Reset Hệ thống")) yield break;
+        yield return stepDelay; 
 
         // BƯỚC 2: Nhấn M0 -> Bật Y1
         yield return SendBatchAndWait("M2_OFF,M0_ON");
+        if (!isActionCompleted) yield break;
         if (!CheckExpected(true, false, "Nhấn M0 -> Bật Y1")) yield break;
+        yield return stepDelay; 
 
         // BƯỚC 3: Nhả M0 -> Y1 Tự giữ
         yield return SendBatchAndWait("M0_OFF");
+        if (!isActionCompleted) yield break;
         if (!CheckExpected(true, false, "Nhả M0 -> Y1 Tự giữ")) yield break;
+        yield return stepDelay;
 
         // BƯỚC 4: Khóa chéo (Bật M1) -> Y2 không sáng
         yield return SendBatchAndWait("M1_ON");
+        if (!isActionCompleted) yield break;
         if (!CheckExpected(true, false, "Khóa chéo (Bật M1) -> Y2 không sáng")) yield break;
+        yield return stepDelay;
 
         // BƯỚC 5: Nhấn Stop M2 -> Tắt Y1
         yield return SendBatchAndWait("M1_OFF,M2_ON");
+        if (!isActionCompleted) yield break;
         if (!CheckExpected(false, false, "Nhấn Stop M2 -> Tắt Y1")) yield break;
+        yield return stepDelay;
 
         // BƯỚC 6: Nhấn M1 -> Bật Y2
         yield return SendBatchAndWait("M2_OFF,M1_ON");
+        if (!isActionCompleted) yield break;
         if (!CheckExpected(false, true, "Nhấn M1 -> Bật Y2")) yield break;
+        yield return stepDelay;
 
         // BƯỚC 7: Nhả M1 -> Y2 Tự giữ
         yield return SendBatchAndWait("M1_OFF");
+        if (!isActionCompleted) yield break;
         if (!CheckExpected(false, true, "Nhả M1 -> Y2 Tự giữ")) yield break;
+        yield return stepDelay;
 
         // BƯỚC 8: Khóa chéo (Bật M0) -> Y1 không sáng
         yield return SendBatchAndWait("M0_ON");
+        if (!isActionCompleted) yield break;
         if (!CheckExpected(false, true, "Khóa chéo (Bật M0) -> Y1 không sáng")) yield break;
+        yield return stepDelay;
 
         // BƯỚC 9: Nhấn Stop M2 -> Kết thúc
         yield return SendBatchAndWait("M0_OFF,M2_ON");
+        if (!isActionCompleted) yield break;
         if (!CheckExpected(false, false, "Nhấn Stop M2 -> Kết thúc")) yield break;
+        yield return stepDelay;
 
         Debug.Log("🎉 CHÚC MỪNG! HỌC SINH ĐẠT ĐIỂM TỐI ĐA.");
         CodeGrader.Instance.ProcessLocalTestResult("TEST_PASSED");
     }
 
     // ==========================================
-    // 2. HÀM CHUYỂN PHÁT LỆNH GỘP
+    // 2. HÀM CHUYỂN PHÁT LỆNH GỘP ĐƯỢC CẢI TIẾN
     // ==========================================
     private IEnumerator SendBatchAndWait(string batchCommand)
     {
         isActionCompleted = false;
 
-        // Gửi thẳng 1 chuỗi dài (vd: "M0_OFF,M1_OFF,M2_ON") lên mạng
         if (PLCManager.Instance != null)
         {
             PLCManager.Instance.SendCommand(batchCommand);
@@ -133,9 +146,11 @@ public class PLCTestEvaluator : MonoBehaviour
             yield return null;
         }
 
+        // 3. Nếu Timeout, báo lỗi và đánh rớt ngay lập tức
         if (!isActionCompleted)
         {
-            Debug.LogWarning($"⚠️ [TIMEOUT] Cụm lệnh {batchCommand} không nhận được phản hồi!");
+            Debug.LogWarning($"⚠️ [TIMEOUT] Cụm lệnh {batchCommand} không nhận được phản hồi sau {timeoutLimit}s!");
+            CodeGrader.Instance.ProcessLocalTestResult($"TEST_FAILED_Lỗi kết nối phần cứng (Đã quá {timeoutLimit}s)");
         }
     }
 
