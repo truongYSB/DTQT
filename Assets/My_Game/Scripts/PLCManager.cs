@@ -1,8 +1,8 @@
 using System.Collections; // BẮT BUỘC THÊM THƯ VIỆN NÀY ĐỂ DÙNG COROUTINE
 using System.Collections.Generic;
 using UnityEngine;
-using System.Runtime.InteropServices; 
-using System; 
+using System.Runtime.InteropServices;
+using System;
 
 public class PLCManager : MonoBehaviour
 {
@@ -17,6 +17,7 @@ public class PLCManager : MonoBehaviour
     private static extern void PublishMQTT(string topic, string message);
 
     public Action OnStateUpdated;
+    public Action<string> OnDeviceUpdated;
     void Awake() { Instance = this; }
 
     void Start()
@@ -26,6 +27,9 @@ public class PLCManager : MonoBehaviour
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         ConnectMQTT(brokerUrl, listenTopic);
+        
+        // THÊM DÒNG NÀY: Yêu cầu đồng bộ toàn bộ trạng thái các M và Y khi vừa kết nối
+        SendCommand("SYNC_STATE");
         
         // Bắt đầu gửi nhịp tim liên tục để giữ cổng COM
         StartCoroutine(HeartbeatRoutine());
@@ -64,6 +68,19 @@ public class PLCManager : MonoBehaviour
             string cleanCmd = cmd.Trim();
             OnRawMessageReceived?.Invoke(cleanCmd);
 
+            // BỔ SUNG: Xử lý tức thì khi Gateway báo lỗi (Rớt cáp, COM đóng, Timeout)
+            if (cleanCmd == "ACTION_FAILED")
+            {
+                Debug.LogWarning("Gateway báo lỗi. Khôi phục giao diện ngay lập tức!");
+
+                // Quét toàn bộ danh sách thiết bị hiện có và ép chúng tự cập nhật lại màu gốc
+                foreach (string key in new List<string>(switchStates.Keys))
+                {
+                    OnDeviceUpdated?.Invoke(key);
+                }
+                continue;
+            }
+
             if (cleanCmd.StartsWith("TEST_") || cleanCmd == "ACTION_DONE") continue;
 
             string[] parts = cleanCmd.Split('_');
@@ -72,8 +89,13 @@ public class PLCManager : MonoBehaviour
                 string name = parts[0];
                 bool isOn = (parts[1] == "ON");
                 switchStates[name] = isOn;
+
+                // Phát sự kiện đích danh, gọi tên cụ thể M1, M2...
+                OnDeviceUpdated?.Invoke(name);
             }
         }
+
+        // Vẫn giữ lại OnStateUpdated để LightController (đèn Y) tiếp tục hoạt động
         OnStateUpdated?.Invoke();
     }
 }

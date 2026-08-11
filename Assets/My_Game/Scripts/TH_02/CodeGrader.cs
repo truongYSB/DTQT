@@ -41,7 +41,7 @@ public class CodeGrader : MonoBehaviour
 
         if (scoreText != null)
         {
-            scoreText.text = $"ĐIỂM:\n{totalScore}/100";
+            scoreText.text = $"<color=#2eb556><size=90>{totalScore}</size></color>/100";
         }
     }
 
@@ -126,5 +126,27 @@ public class CodeGrader : MonoBehaviour
 
         if (loadingPanel != null) loadingPanel.SetActive(false);
         if (checkButton != null) checkButton.interactable = true;
+
+        // ==========================================
+        // THÊM ĐOẠN CODE NÀY ĐỂ GỬI ĐIỂM VỀ WEB
+        // ==========================================
+
+        // Cập nhật lại wiringScore để đảm bảo tính đúng tổng điểm hiện tại
+        wiringScore = (CircuitManager.Instance != null && CircuitManager.Instance.isStep1Done) ? 50 : 0;
+        int totalScore = wiringScore + logicScore;
+
+        // Yêu cầu của web là thang điểm 10, nên chia totalScore cho 10
+        float webScore = totalScore / 10f;
+
+        if (ScoreReporter.Instance != null)
+        {
+            // Gửi điểm (1 lần duy nhất khi có kết quả) kèm theo thông điệp chi tiết
+            ScoreReporter.Instance.ReportScore(webScore, msg);
+            Debug.Log($"Đã báo điểm về Web: {webScore}/10");
+        }
+        else
+        {
+            Debug.LogWarning("Không tìm thấy ScoreReporter trong Scene để gửi điểm!");
+        }
     }
 }

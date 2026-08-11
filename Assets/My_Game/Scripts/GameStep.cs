@@ -6,7 +6,7 @@ public abstract class GameStep : MonoBehaviour
     [Header("UI Settings")]
     public Button stepButton;
     public Color completeColor = Color.green;
-    
+
     private Image buttonImage;
     private Color originalColor;
 
@@ -18,7 +18,12 @@ public abstract class GameStep : MonoBehaviour
         if (stepButton != null)
         {
             buttonImage = stepButton.GetComponent<Image>();
-            originalColor = buttonImage.color; // Lưu lại màu gốc của Button
+
+            // BỔ SUNG CHECK NULL Ở ĐÂY
+            if (buttonImage != null)
+            {
+                originalColor = buttonImage.color; // Lưu lại màu gốc của Button
+            }
         }
     }
 
@@ -35,6 +40,7 @@ public abstract class GameStep : MonoBehaviour
     // Đổi màu Button dựa trên trạng thái
     protected void UpdateUI()
     {
+        // Đã có check null, rất an toàn
         if (buttonImage != null)
         {
             buttonImage.color = IsCompleted ? completeColor : originalColor;

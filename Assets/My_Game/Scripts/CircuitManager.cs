@@ -91,6 +91,7 @@ public class CircuitManager : MonoBehaviour
         if (StepManager.Instance != null)
         {
             StepManager.Instance.real_isStep2Completed = true;
+            StepManager.Instance.CheckAllSteps();
         }
 
         HideWarning();
@@ -111,7 +112,7 @@ public class CircuitManager : MonoBehaviour
         if (warningPanel != null) warningPanel.SetActive(false);
     }
 
-    public void ShowWarningTemporary(string message, float duration = 4f)
+    public void ShowWarningTemporary(string message, float duration = 3f)
     {
         if (warningPanel != null)
         {

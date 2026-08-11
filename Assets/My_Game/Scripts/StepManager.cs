@@ -27,15 +27,37 @@ public class StepManager : MonoBehaviour
     // ===============================================
     // HÀM KIỂM TRA ĐIỀU KIỆN TƯƠNG TÁC PHẦN CỨNG
     // ===============================================
+    public bool IsStep1Done()
+    {
+        return AreAllStepsCompleted() || cheat_SkipStep1;
+    }
+
+    public bool IsStep2Done()
+    {
+        if (real_isStep2Completed || cheat_SkipStep2)
+        {
+            return true;
+        }
+
+        if (steps == null || steps.Count == 0)
+        {
+            return false;
+        }
+
+        foreach (var step in steps)
+        {
+            if (step is Step2_PLC step2PLC && step2PLC.IsCompleted)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public bool CanInteractWithButtons()
     {
-        // Bước 1 coi là xong nếu: Đã nối dây xong THẬT SỰ HOẶC đang bật Cheat Bước 1
-        bool isStep1Done = AreAllStepsCompleted() || cheat_SkipStep1;
-        
-        // Bước 2 coi là xong nếu: Đã nạp code THẬT SỰ HOẶC đang bật Cheat Bước 2
-        bool isStep2Done = real_isStep2Completed || cheat_SkipStep2;
-
-        return isStep1Done && isStep2Done;
+        return IsStep1Done() && IsStep2Done();
     }
 
     // ===============================================
