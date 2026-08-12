@@ -1,4 +1,4 @@
-using System.Collections; // BẮT BUỘC THÊM THƯ VIỆN NÀY ĐỂ DÙNG COROUTINE
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using System.Runtime.InteropServices;
@@ -10,6 +10,10 @@ public class PLCManager : MonoBehaviour
     public Action<string> OnRawMessageReceived;
     public Dictionary<string, bool> switchStates = new Dictionary<string, bool>();
 
+    [Header("--- GIAO DIỆN KHỞI ĐỘNG ---")]
+    [Tooltip("Kéo SyncLoadingPanel từ Canvas vào đây")]
+    public GameObject syncLoadingPanel;
+
     [DllImport("__Internal")]
     private static extern void ConnectMQTT(string brokerUrl, string topic);
 
@@ -18,24 +22,33 @@ public class PLCManager : MonoBehaviour
 
     public Action OnStateUpdated;
     public Action<string> OnDeviceUpdated;
+
     void Awake() { Instance = this; }
 
     void Start()
     {
+        // 1. Luôn bật màn hình khóa chờ đồng bộ ngay khi vừa vào game
+        if (syncLoadingPanel != null) syncLoadingPanel.SetActive(true);
+
         string brokerUrl = "ws://103.238.69.131:8080/plc2";
         string listenTopic = "iot/lab602/dieu_khien_plc/status";
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         ConnectMQTT(brokerUrl, listenTopic);
-        
-        // THÊM DÒNG NÀY: Yêu cầu đồng bộ toàn bộ trạng thái các M và Y khi vừa kết nối
-        SendCommand("SYNC_STATE");
-        
         // Bắt đầu gửi nhịp tim liên tục để giữ cổng COM
         StartCoroutine(HeartbeatRoutine());
 #else
         Debug.LogWarning("Tính năng MQTT WebSockets chỉ hoạt động khi Build ra trình duyệt Web!");
+
+        // GIẢ LẬP: Nếu chạy trên Editor, tự động tắt màn hình chờ sau 2 giây để bạn dễ test UI
+        StartCoroutine(SimulateSyncInEditor());
 #endif
+    }
+
+    private IEnumerator SimulateSyncInEditor()
+    {
+        yield return new WaitForSeconds(2f);
+        if (syncLoadingPanel != null) syncLoadingPanel.SetActive(false);
     }
 
     // ========================================================
@@ -45,8 +58,8 @@ public class PLCManager : MonoBehaviour
     {
         while (true)
         {
-            yield return new WaitForSeconds(2f); // Nghỉ 2 giây
-            SendCommand("HEARTBEAT"); // Gửi tín hiệu duy trì kết nối
+            yield return new WaitForSeconds(2f);
+            SendCommand("HEARTBEAT");
         }
     }
 
@@ -68,12 +81,10 @@ public class PLCManager : MonoBehaviour
             string cleanCmd = cmd.Trim();
             OnRawMessageReceived?.Invoke(cleanCmd);
 
-            // BỔ SUNG: Xử lý tức thì khi Gateway báo lỗi (Rớt cáp, COM đóng, Timeout)
+            // Xử lý tức thì khi Gateway báo lỗi
             if (cleanCmd == "ACTION_FAILED")
             {
                 Debug.LogWarning("Gateway báo lỗi. Khôi phục giao diện ngay lập tức!");
-
-                // Quét toàn bộ danh sách thiết bị hiện có và ép chúng tự cập nhật lại màu gốc
                 foreach (string key in new List<string>(switchStates.Keys))
                 {
                     OnDeviceUpdated?.Invoke(key);
@@ -81,8 +92,36 @@ public class PLCManager : MonoBehaviour
                 continue;
             }
 
+            // ==================================================
+            // CƠ CHẾ HANDSHAKE (BẮT TAY) VÀ MỞ KHÓA GIAO DIỆN
+            // ==================================================
+
+            // 2. Gateway vừa mở xong COM và báo sẵn sàng
+            if (cleanCmd == "GATEWAY_READY")
+            {
+                Debug.Log("🔌 Gateway đã sẵn sàng! Yêu cầu đồng bộ trạng thái...");
+
+                // BỔ SUNG Ở ĐÂY: Hiển thị lại màn hình mờ mỗi khi Gateway yêu cầu đồng bộ lại!
+                if (syncLoadingPanel != null) syncLoadingPanel.SetActive(true);
+
+                SendCommand("SYNC_STATE"); // Chủ động ra lệnh đọc PLC
+                continue;
+            }
+
+            // 3. Đã nhận đủ dữ liệu Đồng bộ -> MỞ KHÓA GIAO DIỆN
+            if (cleanCmd == "SYNC_DONE")
+            {
+                Debug.Log("✅ Đã đồng bộ xong! Mở khóa giao diện.");
+                if (syncLoadingPanel != null) syncLoadingPanel.SetActive(false);
+                continue;
+            }
+
+            // Bỏ qua các cờ hiệu rác không phải trạng thái M/Y
             if (cleanCmd.StartsWith("TEST_") || cleanCmd == "ACTION_DONE") continue;
 
+            // ==================================================
+            // CẬP NHẬT TRẠNG THÁI THIẾT BỊ LÊN UI
+            // ==================================================
             string[] parts = cleanCmd.Split('_');
             if (parts.Length >= 2)
             {
@@ -90,12 +129,10 @@ public class PLCManager : MonoBehaviour
                 bool isOn = (parts[1] == "ON");
                 switchStates[name] = isOn;
 
-                // Phát sự kiện đích danh, gọi tên cụ thể M1, M2...
                 OnDeviceUpdated?.Invoke(name);
             }
         }
 
-        // Vẫn giữ lại OnStateUpdated để LightController (đèn Y) tiếp tục hoạt động
         OnStateUpdated?.Invoke();
     }
 }

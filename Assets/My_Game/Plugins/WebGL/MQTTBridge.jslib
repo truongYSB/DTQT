@@ -27,10 +27,10 @@ mergeInto(LibraryManager.library, {
         if (window.mqttClient && window.mqttClient.connected) {
             window.mqttClient.publish(topic, message);
         }
-    }, // <-- THÊM DẤU PHẨY Ở ĐÂY ĐỂ NGĂN CÁCH HÀM
+    },
 
     // ==========================================
-    // THÊM MỚI: HÀM GỬI ĐIỂM VỀ TRANG WEB P-DTWIN
+    // HÀM GỬI ĐIỂM VỀ TRANG WEB P-DTWIN
     // ==========================================
     SendScoreToWeb: function (score, detailsPtr) {
         var details = UTF8ToString(detailsPtr);

@@ -5,95 +5,93 @@ public class UnityIoTControl : MonoBehaviour
 {
     [Header("Cấu Hình Công Tắc")]
     [Tooltip("Tên của công tắc này (vd: M0, M1)")]
-    public string switchName; //
+    public string switchName; 
 
-    private Image buttonImage; //
-    
-    // THÊM MỚI: Biến kiểm tra xem nút có đang chờ PLC phản hồi không
+    private Image buttonImage; 
     private bool isWaitingForResponse = false;
 
     private void Awake()
     {
-        buttonImage = GetComponent<Image>(); //
+        buttonImage = GetComponent<Image>(); 
     }
 
     private void OnEnable()
     {
-        // Đăng ký lắng nghe phản hồi từ PLCManager giống như LightController
-        Invoke(nameof(SubscribeToEvent), 0.1f); //[cite: 20]
+        Invoke(nameof(SubscribeToEvent), 0.1f); 
     }
 
     private void SubscribeToEvent()
     {
-        if (PLCManager.Instance != null) //[cite: 20]
+        if (PLCManager.Instance != null) 
         {
-            PLCManager.Instance.OnStateUpdated += UpdateUIState; //[cite: 20]
-            UpdateUIState(); // Cập nhật giao diện ngay khi bật[cite: 20]
+            // SỬA ĐỔI: Đăng ký lắng nghe sự kiện đích danh có kèm tên thiết bị
+            PLCManager.Instance.OnDeviceUpdated += HandleDeviceUpdate; 
+            UpdateUIState(); 
         }
     }
 
     private void OnDisable()
     {
-        // Hủy đăng ký khi Object bị ẩn/hủy
-        if (PLCManager.Instance != null) //[cite: 20]
+        if (PLCManager.Instance != null) 
         {
-            PLCManager.Instance.OnStateUpdated -= UpdateUIState; //[cite: 20]
+            PLCManager.Instance.OnDeviceUpdated -= HandleDeviceUpdate; 
         }
     }
 
-    /// <summary>
-    /// Đồng bộ màu sắc nút bấm dựa theo trạng thái THỰC TẾ từ PLC trả về
-    /// </summary>
+    // HÀM MỚI: Bộ lọc kiểm tra xem có đúng tên của nút này đang được cập nhật không
+    private void HandleDeviceUpdate(string updatedDeviceName)
+    {
+        if (updatedDeviceName == switchName)
+        {
+            UpdateUIState();
+        }
+    }
+
     public void UpdateUIState()
     {
-        // THÊM MỚI: Đã nhận được cập nhật từ PLC, tắt cờ chờ
         isWaitingForResponse = false;
 
-        bool currentState = false; //[cite: 20]
-        if (PLCManager.Instance != null && PLCManager.Instance.switchStates.TryGetValue(switchName, out bool state)) //[cite: 20]
+        bool currentState = false; 
+        if (PLCManager.Instance != null && PLCManager.Instance.switchStates.TryGetValue(switchName, out bool state)) 
         {
-            currentState = state; //[cite: 20]
+            currentState = state; 
         }
 
-        if (buttonImage != null) //[cite: 20]
+        if (buttonImage != null) 
         {
-            buttonImage.color = currentState ? Color.green : Color.red; //[cite: 20]
+            buttonImage.color = currentState ? Color.green : Color.red; 
         }
     }
 
     public void ToggleSwitch()
     {
-        // Kiểm tra điều kiện tiến trình trước khi cho phép bấm
-        if (StepManager.Instance != null && !StepManager.Instance.CanInteractWithButtons()) //[cite: 20]
+        if (StepManager.Instance != null && !StepManager.Instance.CanInteractWithButtons()) 
         {
-            if (CircuitManager.Instance != null) //[cite: 20]
+            if (CircuitManager.Instance != null) 
             {
-                CircuitManager.Instance.ShowWarningTemporary("Từ chối thao tác: Vui lòng hoàn thành tất cả các bước trước!", 4f); //[cite: 20]
+                CircuitManager.Instance.ShowWarningTemporary("Từ chối thao tác: Vui lòng hoàn thành tất cả các bước trước!", 4f); 
             }
-            return; //[cite: 20]
+            return; 
         }
 
-        // THÊM MỚI: Nếu đang chờ phản hồi từ lệnh trước đó thì bỏ qua cú click mới để tránh spam lệnh
         if (isWaitingForResponse) return;
 
-        bool currentState = false; //[cite: 20]
-        if (PLCManager.Instance != null && PLCManager.Instance.switchStates.ContainsKey(switchName)) //[cite: 20]
+        bool currentState = false; 
+        if (PLCManager.Instance != null && PLCManager.Instance.switchStates.ContainsKey(switchName)) 
         {
-            currentState = PLCManager.Instance.switchStates[switchName]; //[cite: 20]
+            currentState = PLCManager.Instance.switchStates[switchName]; 
         }
 
-        bool targetState = !currentState; //[cite: 20]
-        string command = targetState ? $"{switchName}_ON" : $"{switchName}_OFF"; //[cite: 20]
+        bool targetState = !currentState; 
+        string command = targetState ? $"{switchName}_ON" : $"{switchName}_OFF"; 
 
-        // Gửi lệnh xuống Gateway
-        if (PLCManager.Instance != null) //[cite: 20]
+        if (PLCManager.Instance != null) 
         {
-            PLCManager.Instance.SendCommand(command); //[cite: 20]
+            PLCManager.Instance.SendCommand(command); 
         }
 
-        Debug.Log($"Đang gửi lệnh điều khiển: {command}"); //[cite: 20]
+        Debug.Log($"Đang gửi lệnh điều khiển: {command}"); 
 
-        // SỬA ĐỔI: Chuyển màu nút thành màu vàng và bật cờ chờ ngay sau khi gửi lệnh
         isWaitingForResponse = true;
         if (buttonImage != null)
         {
@@ -103,13 +101,11 @@ public class UnityIoTControl : MonoBehaviour
 
     public void ForceTurnOff()
     {
-        string command = $"{switchName}_OFF"; //[cite: 20]
-
-        if (PLCManager.Instance != null) //[cite: 20]
+        string command = $"{switchName}_OFF"; 
+        if (PLCManager.Instance != null) 
         {
-            PLCManager.Instance.SendCommand(command); //[cite: 20]
+            PLCManager.Instance.SendCommand(command); 
         }
-
-        Debug.Log($"[Hệ thống] Ép tắt công tắc: {command}"); //[cite: 20]
+        Debug.Log($"[Hệ thống] Ép tắt công tắc: {command}"); 
     }
 }
