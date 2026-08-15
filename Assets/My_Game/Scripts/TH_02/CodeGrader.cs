@@ -8,7 +8,8 @@ public class CodeGrader : MonoBehaviour
     public static CodeGrader Instance;
 
     [Header("--- GIAO DIỆN ĐIỂM SỐ & NÚT BẤM ---")]
-    public Button checkButton;
+    public Button kiemTraButton; // Nút 1: Chỉ chạy thử và báo điểm tạm thời
+    public Button nopCodeButton; // Nút 2: Chốt sổ điểm cuối cùng
     public TextMeshProUGUI scoreText;
     public TextMeshProUGUI feedbackText;
 
@@ -18,6 +19,9 @@ public class CodeGrader : MonoBehaviour
 
     private int wiringScore = 0;
     private int logicScore = 0;
+    
+    // Biến cờ ghi nhớ hành động của sinh viên
+    private bool isSubmitting = false; 
 
     void Awake()
     {
@@ -45,8 +49,29 @@ public class CodeGrader : MonoBehaviour
         }
     }
 
-    public void StartHardwareTest()
+    // ==========================================
+    // CÁC HÀM GẮN VÀO SỰ KIỆN CLICK CỦA NÚT
+    // ==========================================
+
+    // Gắn hàm này vào sự kiện OnClick() của nút KIỂM TRA
+    public void OnKiemTraButtonClicked()
     {
+        StartHardwareTest(false);
+    }
+
+    // Gắn hàm này vào sự kiện OnClick() của nút NỘP CODE
+    public void OnNopCodeButtonClicked()
+    {
+        StartHardwareTest(true);
+    }
+
+    // ==========================================
+
+    private void StartHardwareTest(bool submitMode)
+    {
+        // Ghi nhớ xem học sinh đang test hay nộp bài
+        isSubmitting = submitMode; 
+
         if (CircuitManager.Instance != null && !CircuitManager.Instance.isStep1Done)
         {
             StartCoroutine(ShowWarningRoutine());
@@ -55,12 +80,13 @@ public class CodeGrader : MonoBehaviour
 
         if (PLCManager.Instance != null && PLCTestEvaluator.Instance != null)
         {
-            checkButton.interactable = false;
+            // Khóa cả 2 nút lại để tránh bấm spam trong lúc PLC đang chạy
+            if (kiemTraButton != null) kiemTraButton.interactable = false;
+            if (nopCodeButton != null) nopCodeButton.interactable = false;
 
             if (loadingPanel != null) loadingPanel.SetActive(true);
             if (feedbackText != null) feedbackText.text = "";
 
-            // Gọi script đánh giá nội bộ thay vì gửi lệnh MQTT
             PLCTestEvaluator.Instance.StartEvaluation();
         }
         else
@@ -70,20 +96,15 @@ public class CodeGrader : MonoBehaviour
         }
     }
 
-    // NÚT STOP SẼ GỌI HÀM NÀY
     public void StopHardwareTest()
     {
-        // 1. Tắt Panel Loading
         if (loadingPanel != null) loadingPanel.SetActive(false);
 
-        // 2. Mở khóa lại nút "Nộp và chấm điểm"
-        if (checkButton != null) checkButton.interactable = true;
+        // Mở khóa lại cả 2 nút nếu nhấn dừng
+        if (kiemTraButton != null) kiemTraButton.interactable = true;
+        if (nopCodeButton != null) nopCodeButton.interactable = true;
 
-        // 3. Hiển thị thông báo đã hủy
         if (feedbackText != null) feedbackText.text = "<color=yellow>Đã hủy quá trình kiểm tra.</color>";
-
-        // 4. (Tùy chọn) Nếu Gateway Node.js của bạn có hỗ trợ lệnh dừng test case, hãy mở comment dòng dưới:
-        // if (PLCManager.Instance != null) PLCManager.Instance.SendCommand("STOP_EVALUATE");
     }
 
     private IEnumerator ShowWarningRoutine()
@@ -123,30 +144,41 @@ public class CodeGrader : MonoBehaviour
         }
 
         UpdateScoreDisplay();
-
         if (loadingPanel != null) loadingPanel.SetActive(false);
-        if (checkButton != null) checkButton.interactable = true;
 
         // ==========================================
-        // THÊM ĐOẠN CODE NÀY ĐỂ GỬI ĐIỂM VỀ WEB
+        // XỬ LÝ GỬI ĐIỂM DỰA TRÊN LOẠI NÚT ĐƯỢC BẤM
         // ==========================================
-
-        // Cập nhật lại wiringScore để đảm bảo tính đúng tổng điểm hiện tại
         wiringScore = (CircuitManager.Instance != null && CircuitManager.Instance.isStep1Done) ? 50 : 0;
         int totalScore = wiringScore + logicScore;
-
-        // Yêu cầu của web là thang điểm 10, nên chia totalScore cho 10
         float webScore = totalScore / 10f;
 
         if (ScoreReporter.Instance != null)
         {
-            // Gửi điểm (1 lần duy nhất khi có kết quả) kèm theo thông điệp chi tiết
-            ScoreReporter.Instance.ReportScore(webScore, msg);
-            Debug.Log($"Đã báo điểm về Web: {webScore}/10");
+            if (isSubmitting)
+            {
+                // HỌC SINH ĐÃ BẤM "NỘP CODE"
+                ScoreReporter.Instance.ReportScore(webScore, msg);
+                Debug.Log($"[NỘP BÀI] Đã chốt sổ điểm CHÍNH THỨC: {webScore}/10. Khóa bài!");
+                
+                // Cố tình không mở khóa 2 nút để học sinh không thao tác được nữa
+            }
+            else
+            {
+                // HỌC SINH ĐÃ BẤM "KIỂM TRA"
+                ScoreReporter.Instance.ReportProgress(webScore);
+                Debug.Log($"[KIỂM TRA] Đã báo điểm TẠM THỜI: {webScore}/10. Có thể làm lại.");
+                
+                // Mở khóa lại 2 nút để học sinh tiếp tục sửa và thử
+                if (kiemTraButton != null) kiemTraButton.interactable = true;
+                if (nopCodeButton != null) nopCodeButton.interactable = true;
+            }
         }
         else
         {
             Debug.LogWarning("Không tìm thấy ScoreReporter trong Scene để gửi điểm!");
+            if (kiemTraButton != null) kiemTraButton.interactable = true;
+            if (nopCodeButton != null) nopCodeButton.interactable = true;
         }
     }
 }
