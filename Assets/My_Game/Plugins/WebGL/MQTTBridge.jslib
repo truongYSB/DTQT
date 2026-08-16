@@ -31,20 +31,20 @@ mergeInto(LibraryManager.library, {
     SendScoreToWeb: function (score, detailsPtr) {
         var details = UTF8ToString(detailsPtr);
         
-        window.parent.postMessage({
+        window.top.postMessage({
             type: "PDTWIN_SUBMIT",
             score: score,
             details: details
-        }, window.location.origin);
+        }, "*");
     },
 
     // ==========================================
-    // BÁO ĐIỂM TẠM THỜI (GỌI NHIỀU LẦN THOẢI MÁI)
+    // BÁO ĐIỂM TẠM THỜI (GỌI NHIỀU LẦN)
     // ==========================================
     SendProgressToWeb: function (score) {
-        window.parent.postMessage({
+        window.top.postMessage({
             type: "PDTWIN_PROGRESS",
             score: score
-        }, window.location.origin);
+        }, "*");
     }
 });
