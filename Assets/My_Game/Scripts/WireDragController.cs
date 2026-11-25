@@ -3,8 +3,8 @@ using UnityEngine;
 public class WireDragController : MonoBehaviour
 {
     [Header("--- CÀI ĐẶT PREFAB ---")]
-    public GameObject wirePrefab; // Kéo Wire_Prefab của bạn vào đây
-    public LayerMask terminalLayer; // Chọn TerminalLayer bạn vừa tạo ở Bước 2
+    public GameObject wirePrefab;
+    public LayerMask terminalLayer;
 
     private Wire currentDrawingWire;
     private Terminal startingTerminal;

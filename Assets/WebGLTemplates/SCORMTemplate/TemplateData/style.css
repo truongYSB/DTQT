@@ -1,35 +1,221 @@
+/* ========================================== */
+/* 1. CSS GỐC CỦA UNITY WEBGL                 */
+/* ========================================== */
 body {
     background-color: #000; 
     margin: 0;
-    overflow: hidden; /* Ẩn thanh cuộn */
+    overflow: hidden; 
 }
 
-#unity-container { position: absolute }
-#unity-container.unity-desktop { left: 50%; top: 50%; transform: translate(-50%, -50%); }
-#unity-container.unity-mobile { position: fixed; width: 100%; height: 100% }
+#unity-container { position: relative; }
+
+#unity-container.unity-desktop {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#unity-container.unity-mobile { position: fixed; width: 100%; height: 100%; }
 
 #unity-canvas {
-    aspect-ratio: 16 / 9; 
-    
-    /* Thiết lập độ rộng theo màn hình, nhưng bị giới hạn bởi chiều cao để luôn giữ đúng tỷ lệ 16:9 */
-    width: 100vw !important;
-    max-width: calc((100vh - 38px) * 16 / 9) !important;
-    height: auto !important;
-    
-    margin: auto; 
-    display: block;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
 }
 
-.unity-mobile #unity-canvas { width: 100%; height: 100% }
-#unity-loading-bar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none }
-#unity-logo { width: 154px; height: 130px; background: url('unity-logo-dark.png') no-repeat center }
-#unity-progress-bar-empty { width: 141px; height: 18px; margin-top: 10px; margin-left: 6.5px; background: url('progress-bar-empty-dark.png') no-repeat center }
-#unity-progress-bar-full { width: 0%; height: 18px; margin-top: 10px; background: url('progress-bar-full-dark.png') no-repeat center }
+.unity-mobile #unity-canvas { width: 100%; height: 100%; }
+#unity-loading-bar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; z-index: 10; }
+#unity-logo { width: 154px; height: 130px; background: url('unity-logo-dark.png') no-repeat center; }
+#unity-progress-bar-empty { width: 141px; height: 18px; margin-top: 10px; margin-left: 6.5px; background: url('progress-bar-empty-dark.png') no-repeat center; }
+#unity-progress-bar-full { width: 0%; height: 18px; margin-top: 10px; background: url('progress-bar-full-dark.png') no-repeat center; }
 
-/* Giữ nguyên Footer, thêm chiều rộng 100% để bằng đúng khung game */
-#unity-footer { position: relative; height: 38px; width: 100%; } 
-.unity-mobile #unity-footer { display: none }
-#unity-webgl-logo { float:left; width: 204px; height: 38px; background: url('webgl-logo.png') no-repeat center }
-#unity-build-title { float: right; margin-right: 10px; line-height: 38px; font-family: arial; font-size: 18px; color: white; } /* Thêm chữ trắng */
-#unity-fullscreen-button { cursor:pointer; float: right; width: 38px; height: 38px; background: url('fullscreen-button.png') no-repeat center }
-#unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); background: white; padding: 10px; display: none }
+#unity-footer { 
+    position: relative; 
+    height: 38px; 
+    width: 100%; 
+    margin: 0 auto; 
+} 
+.unity-mobile #unity-footer { display: none; }
+#unity-webgl-logo { float:left; width: 204px; height: 38px; background: url('webgl-logo.png') no-repeat center; }
+#unity-build-title { float: right; margin-right: 10px; line-height: 38px; font-family: arial; font-size: 18px; color: white; }
+#unity-fullscreen-button { cursor:pointer; float: right; width: 38px; height: 38px; background: url('fullscreen-button.png') no-repeat center; }
+#unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); background: white; padding: 10px; display: none; z-index: 50; }
+
+:fullscreen #unity-fullscreen-button { display: none !important; }
+:-webkit-full-screen #unity-fullscreen-button { display: none !important; }
+:-moz-full-screen #unity-fullscreen-button { display: none !important; }
+
+
+/* ========================================== */
+/* 2. CSS BỐ CỤC CHIA MÀN HÌNH & GIAO DIỆN UI */
+/* ========================================== */
+
+/* BÍ QUYẾT TẠO KHUNG 16:9 BẤT TỬ TRÊN MỌI MÀN HÌNH */
+#game-scaler {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  
+  /* Bí quyết: Lấy chiều cao màn hình (100vh) nhân với tỷ lệ 16/9 để ra chiều rộng chuẩn */
+  width: calc(100vh * (16 / 9)); 
+  
+  /* Nếu web bị ép hẹp, max-width sẽ tự cản lại và giảm chiều cao tương ứng */
+  max-width: 100%;
+  max-height: 100%;
+  
+  margin: auto; /* Tự động tạo viền đen letterbox */
+}
+
+#main-layout {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+}
+
+#unity-wrapper {
+  flex-grow: 1; 
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;     
+  background-color: #383838;  
+  overflow: hidden; 
+}
+
+/* ========================================== */
+/* CẤU TRÚC SIDEBAR BÊN TRÁI                  */
+/* ========================================== */
+#left-sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; 
+  background-color: #25282D; 
+  padding: 24px 20px;
+  width: 200px; 
+  
+  /* Giới hạn chiều rộng cố định để không bị phình to (co dãn) */
+  min-width: 150px;
+  max-width: 200px;
+
+  box-sizing: border-box;
+  z-index: 300;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* THÊM MỚI: Định dạng phần chữ và icon PLC SIMULATOR */
+.sidebar-header {
+  display: flex;
+  align-items: center; /* Căn giữa icon và text theo chiều dọc */
+  gap: 12px;           /* Khoảng cách giữa icon và chữ */
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.5px;
+}
+
+/* THÊM MỚI: Định dạng đường gạch ngang */
+.sidebar-divider {
+  border: 0;
+  height: 1px;
+  background-color: #3b3e46; /* Màu xám mờ */
+  margin: 20px 0;            /* Cách trên/dưới 20px */
+  width: 100%;
+}
+
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px; 
+  flex-grow: 1;             
+  justify-content: center;  
+  padding-bottom: 40px;     
+}
+
+/* SỬA LẠI: Thêm Flexbox vào nút để icon và chữ thẳng hàng */
+.side-btn {
+  display: flex;             /* Thêm dòng này */
+  align-items: center;       /* Thêm dòng này - Căn giữa theo chiều dọc */
+  justify-content: flex-start; /* Thêm dòng này - Đẩy nội dung sang trái */
+  gap: 12px;                 /* Thêm dòng này - Khoảng cách icon và chữ */
+  
+  background-color: #34383F; 
+  color: white; 
+  border: none;
+  padding: 14px 18px;        /* Tăng padding để nút trông to và đẹp hơn */
+  cursor: pointer; 
+  border-radius: 8px;        /* Bo góc mềm hơn thay vì 5px */
+  font-size: 15px;
+  font-weight: 600;          /* Đổi bold thành 600 cho thanh thoát */
+  font-family: 'Inter', sans-serif; /* Đảm bảo dùng chung font */
+  transition: 0.2s ease-in-out;
+}
+
+/* Đảm bảo icon SVG không bị méo khi bị ép kích thước */
+.side-btn svg {
+  flex-shrink: 0; 
+}
+
+/* Khi di chuột qua (Button Hover) */
+.side-btn:hover { 
+  background-color: #454B54; 
+}
+
+/* Trang đang được chọn (Button Active) */
+.side-btn.active { 
+  background-color: #B91C1C; 
+}
+
+/* Hiệu ứng khi nhấn chuột click xuống (Button Pressed) */
+.side-btn:active { 
+  background-color: #991B1B; 
+}
+
+#resizer {
+  width: 6px;
+  background-color: #444;
+  cursor: col-resize;
+  display: none; 
+  z-index: 10;
+  transition: background 0.2s;
+}
+#resizer:hover, #resizer.active { background-color: #007bff; }
+
+#camera-panel {
+  width: 30%; 
+  min-width: 200px; 
+  max-width: 70%; 
+  display: none; 
+  background-color: #111;
+  position: relative;
+  flex-direction: column;
+}
+
+.panel-header {
+  background: #333; color: white; padding: 10px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-weight: bold; font-family: sans-serif;
+}
+.close-panel-btn {
+  background: #ff4757; color: white; border: none;
+  padding: 5px 10px; border-radius: 4px; cursor: pointer;
+}
+
+#master-popup {
+  position: absolute; top: 0; left: 0; 
+  width: 100%; height: 100%; 
+  background-color: #f1f5f9; 
+  z-index: 200; 
+  display: none;
+  box-sizing: border-box;
+  padding: 0; /* ĐÃ SỬA LẠI PADDING CHUẨN ĐỂ KHÔNG BỊ LỆCH TÀI LIỆU */
+}
+
+#master-popup iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    background: white;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}

@@ -23,11 +23,12 @@ public class PLCManager : MonoBehaviour
     public Action OnStateUpdated;
     public Action<string> OnDeviceUpdated;
 
+    public string currentMode = "MODE_BASIC"; // Thêm biến lưu chế độ bài thực hành
+
     void Awake() { Instance = this; }
 
     void Start()
     {
-        // 1. Luôn bật màn hình khóa chờ đồng bộ ngay khi vừa vào game
         if (syncLoadingPanel != null) syncLoadingPanel.SetActive(true);
 
         string brokerUrl = "ws://103.238.69.131:8080/plc2";
@@ -35,12 +36,10 @@ public class PLCManager : MonoBehaviour
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         ConnectMQTT(brokerUrl, listenTopic);
-        // Bắt đầu gửi nhịp tim liên tục để giữ cổng COM
-        StartCoroutine(HeartbeatRoutine());
+        // Bắt đầu khởi tạo lạnh mặc định (Cơ bản)
+        StartCoroutine(ColdStartRoutine());
 #else
         Debug.LogWarning("Tính năng MQTT WebSockets chỉ hoạt động khi Build ra trình duyệt Web!");
-
-        // GIẢ LẬP: Nếu chạy trên Editor, tự động tắt màn hình chờ sau 2 giây để bạn dễ test UI
         StartCoroutine(SimulateSyncInEditor());
 #endif
     }
@@ -49,18 +48,6 @@ public class PLCManager : MonoBehaviour
     {
         yield return new WaitForSeconds(2f);
         if (syncLoadingPanel != null) syncLoadingPanel.SetActive(false);
-    }
-
-    // ========================================================
-    // CƠ CHẾ KẾT NỐI: TỰ ĐỘNG GỬI HEARTBEAT MỖI 2 GIÂY
-    // ========================================================
-    private IEnumerator HeartbeatRoutine()
-    {
-        while (true)
-        {
-            yield return new WaitForSeconds(2f);
-            SendCommand("HEARTBEAT");
-        }
     }
 
     public void SendCommand(string command)
@@ -81,10 +68,10 @@ public class PLCManager : MonoBehaviour
             string cleanCmd = cmd.Trim();
             OnRawMessageReceived?.Invoke(cleanCmd);
 
-            // Xử lý tức thì khi Gateway báo lỗi
             if (cleanCmd == "ACTION_FAILED")
             {
-                Debug.LogWarning("Gateway báo lỗi. Khôi phục giao diện ngay lập tức!");
+                // Debug.LogWarning("Gateway báo lỗi. Khôi phục giao diện ngay lập tức!");
+                WebLog.Plc(false, "Mất kết nối tín hiệu điều khiển với PLC", "PLC_LOST");
                 foreach (string key in new List<string>(switchStates.Keys))
                 {
                     OnDeviceUpdated?.Invoke(key);
@@ -92,47 +79,64 @@ public class PLCManager : MonoBehaviour
                 continue;
             }
 
-            // ==================================================
-            // CƠ CHẾ HANDSHAKE (BẮT TAY) VÀ MỞ KHÓA GIAO DIỆN
-            // ==================================================
-
-            // 2. Gateway vừa mở xong COM và báo sẵn sàng
             if (cleanCmd == "GATEWAY_READY")
             {
-                Debug.Log("🔌 Gateway đã sẵn sàng! Yêu cầu đồng bộ trạng thái...");
-
-                // BỔ SUNG Ở ĐÂY: Hiển thị lại màn hình mờ mỗi khi Gateway yêu cầu đồng bộ lại!
+                // Debug.Log("🔌 Gateway đã sẵn sàng (Reconnect). Yêu cầu đồng bộ lại...");
+                WebLog.Plc(true, "Đã kết nối tới PLC FX3U thành công", "PLC_CONNECTED");
                 if (syncLoadingPanel != null) syncLoadingPanel.SetActive(true);
-
-                SendCommand("SYNC_STATE"); // Chủ động ra lệnh đọc PLC
+                SendCommand(currentMode); // Ép Gateway vào đúng chế độ
+                SendCommand("CLEAR_QUEUE");
+                SendCommand("SYNC_STATE");
                 continue;
             }
 
-            // 3. Đã nhận đủ dữ liệu Đồng bộ -> MỞ KHÓA GIAO DIỆN
-            if (cleanCmd == "SYNC_DONE")
+            if (cleanCmd == "SYNC_DONE" || cleanCmd == "ACTION_DONE")
             {
-                Debug.Log("✅ Đã đồng bộ xong! Mở khóa giao diện.");
-                if (syncLoadingPanel != null) syncLoadingPanel.SetActive(false);
+                if (cleanCmd == "SYNC_DONE")
+                {
+                    Debug.Log("✅ Đã đồng bộ xong! Mở khóa giao diện.");
+                    if (syncLoadingPanel != null) syncLoadingPanel.SetActive(false);
+                }
                 continue;
             }
 
-            // Bỏ qua các cờ hiệu rác không phải trạng thái M/Y
-            if (cleanCmd.StartsWith("TEST_") || cleanCmd == "ACTION_DONE") continue;
+            if (cleanCmd.StartsWith("TEST_")) continue;
 
-            // ==================================================
-            // CẬP NHẬT TRẠNG THÁI THIẾT BỊ LÊN UI
-            // ==================================================
+            // Xử lý biến M và Y
             string[] parts = cleanCmd.Split('_');
-            if (parts.Length >= 2)
+            if (parts.Length >= 2 && (cleanCmd.StartsWith("M") || cleanCmd.StartsWith("Y")))
             {
                 string name = parts[0];
                 bool isOn = (parts[1] == "ON");
-                switchStates[name] = isOn;
 
-                OnDeviceUpdated?.Invoke(name);
+                // Lưu trạng thái vào Dictionary (loại bỏ M100 vì M100 không phải là nút bấm trên UI)
+                if (name != "M100") 
+                {
+                    switchStates[name] = isOn;
+                    OnDeviceUpdated?.Invoke(name);
+                }
             }
         }
 
         OnStateUpdated?.Invoke();
+    }
+
+    public void RequestSyncFromWeb()
+    {
+        Debug.Log("🌐 Web vừa đóng GX Works 2. Đang yêu cầu đồng bộ lại PLC...");
+        if (syncLoadingPanel != null) syncLoadingPanel.SetActive(true);
+        SendCommand("SYNC_STATE");
+    }
+
+    // Đổi thành public để DigitalTwinMotor có thể gọi lại và đổi mode
+    public IEnumerator ColdStartRoutine()
+    {
+        yield return new WaitForSeconds(1f);
+        Debug.Log($"🚀 Khởi động lạnh với chế độ: {currentMode}");
+        
+        SendCommand(currentMode); // "MODE_BASIC" hoặc "MODE_MOTOR"
+        SendCommand("CLEAR_QUEUE");
+        SendCommand("INIT_PLC");
+        SendCommand("SYNC_STATE");
     }
 }

@@ -24,7 +24,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: e204ac48cae248042b68165e26d6e948, type: 3}
+        m_Texture: {fileID: 2800000, guid: fddb9712383dfca43b25d2d2bc298372, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -78,7 +78,7 @@ MonoBehaviour:
     m_StrikethroughThickness: 0
     m_TabWidth: 0
   m_Material: {fileID: -7876540261998520722}
-  spriteSheet: {fileID: 2800000, guid: e204ac48cae248042b68165e26d6e948, type: 3}
+  spriteSheet: {fileID: 2800000, guid: fddb9712383dfca43b25d2d2bc298372, type: 3}
   m_SpriteCharacterTable:
   - m_ElementType: 2
     m_Unicode: 65534
@@ -90,6 +90,16 @@ MonoBehaviour:
     m_GlyphIndex: 1
     m_Scale: 1
     m_Name: unchecked
+  - m_ElementType: 2
+    m_Unicode: 65534
+    m_GlyphIndex: 2
+    m_Scale: 1
+    m_Name: check_box_2_0
+  - m_ElementType: 2
+    m_Unicode: 65534
+    m_GlyphIndex: 3
+    m_Scale: 1
+    m_Name: check_box_2_1
   m_GlyphTable:
   - m_Index: 0
     m_Metrics:
@@ -123,5 +133,37 @@ MonoBehaviour:
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
     sprite: {fileID: 1264227287, guid: e204ac48cae248042b68165e26d6e948, type: 3}
+  - m_Index: 2
+    m_Metrics:
+      m_Width: 1024
+      m_Height: 1024
+      m_HorizontalBearingX: -0
+      m_HorizontalBearingY: 910
+      m_HorizontalAdvance: 1024
+    m_GlyphRect:
+      m_X: 0
+      m_Y: 0
+      m_Width: 1024
+      m_Height: 1024
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+    sprite: {fileID: -531988470, guid: fddb9712383dfca43b25d2d2bc298372, type: 3}
+  - m_Index: 3
+    m_Metrics:
+      m_Width: 1024
+      m_Height: 1024
+      m_HorizontalBearingX: -0
+      m_HorizontalBearingY: 910
+      m_HorizontalAdvance: 1024
+    m_GlyphRect:
+      m_X: 1024
+      m_Y: 0
+      m_Width: 1024
+      m_Height: 1024
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+    sprite: {fileID: -1134500731, guid: fddb9712383dfca43b25d2d2bc298372, type: 3}
   spriteInfoList: []
   fallbackSpriteAssets: []

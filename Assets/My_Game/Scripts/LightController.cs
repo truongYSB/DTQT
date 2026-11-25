@@ -27,7 +27,6 @@ public class LightController : MonoBehaviour
     {
         if (PLCManager.Instance != null)
         {
-            // SỬA ĐỔI: Dùng OnDeviceUpdated thay cho OnStateUpdated
             PLCManager.Instance.OnDeviceUpdated += HandleDeviceUpdate; 
             UpdateLights();  
         }

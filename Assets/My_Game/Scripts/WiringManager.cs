@@ -1,18 +1,34 @@
 using System.Collections.Generic;
+using System.Linq; // Bắt buộc thêm thư viện này để dùng thuật toán sắp xếp OrderByDescending
 using UnityEngine;
 using UnityEngine.Events;
 
-// Class định nghĩa một bước nối dây (Công thức)
+// ==========================================
+// CẤU TRÚC DỮ LIỆU MỚI: QUẢN LÝ MODEL 3D TĨNH
+// ==========================================
+[System.Serializable]
+public class Wire3DModelGroup
+{
+    [Tooltip("Tên để bạn dễ quản lý, VD: Nguồn 24V -> M0 và M1")]
+    public string groupName;
+    
+    [Tooltip("Danh sách TÊN CÁC BƯỚC (stepName) trong Recipe cần được nối xong để hiện model này")]
+    public List<string> requiredStepNames; 
+    
+    [Tooltip("Kéo Model 3D tương ứng từ Hierarchy vào đây")]
+    public GameObject preMade3DModel;
+}
+
 [System.Serializable]
 public class WiringRecipeStep
 {
-    public string stepName; // Tên bước cho dễ nhìn (VD: Nguồn -> H1)
+    public string stepName; 
     public Terminal terminalA;
     public Terminal terminalB;
 
     [Header("Trạng thái (Không tick)")]
-    public bool isCompleted = false; // Biến bool xác nhận bước này đã xong chưa
-    [HideInInspector] public Wire connectedWire; // Lưu trữ sợi dây đang nối thành công bước này
+    public bool isCompleted = false; 
+    [HideInInspector] public Wire connectedWire; 
 }
 
 public class WiringManager : MonoBehaviour
@@ -22,12 +38,16 @@ public class WiringManager : MonoBehaviour
     [Header("--- CÔNG THỨC ĐẤU NỐI (RECIPES) ---")]
     public List<WiringRecipeStep> recipeSteps;
 
+    [Header("--- KHO MODEL 3D TĨNH ---")]
+    [Tooltip("Tạo danh sách các Model 3D đại diện cho các cụm dây")]
+    public List<Wire3DModelGroup> modelGroups;
+
     [Header("--- CÀI ĐẶT MÀU SẮC ---")]
     public Color correctColor = Color.green;
     public Color wrongColor = Color.red;
 
     [Header("--- SỰ KIỆN KHI XONG BÀI ---")]
-    public UnityEvent OnAllWiringCompleted; // Gọi hàm bật đèn/nạp code khi nối đúng hết
+    public UnityEvent OnAllWiringCompleted;
 
     void Awake()
     {
@@ -37,11 +57,18 @@ public class WiringManager : MonoBehaviour
 
     void Start()
     {
-        // Đồng bộ UI ngay khi bắt đầu
         SyncUIText();
+
+        // Ẩn tất cả các Model 3D khi vừa bắt đầu game
+        foreach (var group in modelGroups)
+        {
+            if (group.preMade3DModel != null)
+            {
+                group.preMade3DModel.SetActive(false);
+            }
+        }
     }
 
-    // Hàm kiểm tra mỗi khi có dây mới được nối
     public void ValidateNewWire(Wire newWire)
     {
         Terminal t1 = newWire.startTerminal;
@@ -50,52 +77,93 @@ public class WiringManager : MonoBehaviour
 
         foreach (WiringRecipeStep step in recipeSteps)
         {
-            // Kiểm tra xem dây có khớp với công thức không (A nối B, hoặc B nối A đều đúng)
             if ((step.terminalA == t1 && step.terminalB == t2) ||
                 (step.terminalA == t2 && step.terminalB == t1))
             {
                 isMatchedWithRecipe = true;
-                // CircuitManager.Instance.HideWarning(); // tam thời ẩn cảnh báo khi nối đúng công thức
-                // TRƯỜNG HỢP: Đã nối dây này rồi (trùng lặp)
+                
                 if (step.isCompleted)
                 {
-                    Debug.Log("Dây này đã được nối rồi! Hủy dây mới.");
-                    Destroy(newWire.gameObject); // Xóa dây thừa ngay lập tức
+                    Debug.Log("Dây này đã được nối rồi! Hủy dây kéo tay mới.");
+                    Destroy(newWire.gameObject); 
                     return;
                 }
-                // TRƯỜNG HỢP: Nối đúng công thức
                 else
                 {
                     Debug.Log($"Nối thành công bước: {step.stepName}");
                     step.isCompleted = true;
-                    step.connectedWire = newWire; // Ghi nhớ dây này vào công thức
+                    WebLog.Action($"Đấu dây thành công: {step.stepName}", "WIRE_CONNECT_SUCCESS");
+                    
+                    // 1. Kích hoạt thuật toán hiển thị Model 3D tĩnh (Ẩn A-B, hiện A-B-C)
+                    UpdateStatic3DModels(); 
 
-                    newWire.SetWireState(correctColor, true); // Đổi màu xanh
+                    // 2. NGAY LẬP TỨC XÓA LINE RENDERER!
+                    // Vì bây giờ hình ảnh dây đã được thay bằng Model 3D đẹp mắt
+                    Destroy(newWire.gameObject);
 
-                    CheckOverallProgress(); // Kiểm tra xem đã hoàn thành toàn bộ bài chưa
-                    SyncUIText(); // Đồng bộ UI ngay khi có thay đổi
+                    CheckOverallProgress(); 
+                    SyncUIText(); 
                     break;
                 }
             }
         }
 
-        // TRƯỜNG HỢP: Nối sai (Không có trong bất kỳ công thức nào)
+        // ====================================================
+        // TRƯỜNG HỢP: NỐI SAI CÔNG THỨC
+        // ====================================================
         if (!isMatchedWithRecipe)
         {
-            Debug.Log("Nối sai công thức! Dây sẽ biến mất sau 10s.");
-            newWire.SetWireState(wrongColor, false); // Đổi màu đỏ và chạy đếm ngược hủy
-
-            // === CODE THÊM MỚI BẮT ĐẦU TỪ ĐÂY ===
-            // Gọi hàm hiển thị Warning trên màn hình UI
-            // if (CircuitManager.Instance != null)
-            // {
-            //     CircuitManager.Instance.ShowWarning("CẢNH BÁO: Nối sai công thức! Dây sẽ tự hủy.");
-            // }
-            // ====================================
+            // Debug.Log("Nối sai công thức! Dây sẽ đổi màu đỏ và biến mất sau 10s.");
+            WebLog.Error("Đấu dây sai công thức!", "WIRE_CONNECT_FAIL");
+            newWire.SetWireState(wrongColor, false); 
         }
     }
 
-    // Kiểm tra xem tất cả các biến bool (isCompleted) đã true hết chưa
+    // ====================================================
+    // THUẬT TOÁN ƯU TIÊN MODEL GỘP
+    // ====================================================
+    public void UpdateStatic3DModels()
+    {
+        var sortedGroups = modelGroups.OrderByDescending(g => g.requiredStepNames.Count).ToList();
+        List<string> claimedSteps = new List<string>();
+        foreach (var group in sortedGroups)
+        {
+            bool allRecipesMet = true;
+            bool isAlreadyClaimed = false;
+            foreach (var reqStepName in group.requiredStepNames)
+            {
+                if (!IsRecipeCompleted(reqStepName)) 
+                {
+                    allRecipesMet = false;
+                }
+                if (claimedSteps.Contains(reqStepName))
+                {
+                    isAlreadyClaimed = true;
+                    break;
+                }
+            }
+            if (allRecipesMet && !isAlreadyClaimed)
+            {
+                if (group.preMade3DModel != null) group.preMade3DModel.SetActive(true);
+                claimedSteps.AddRange(group.requiredStepNames);
+            }
+            else
+            {
+                if (group.preMade3DModel != null) group.preMade3DModel.SetActive(false);
+            }
+        }
+    }
+
+    // Hàm hỗ trợ dò tìm trạng thái của Recipe thông qua tên
+    private bool IsRecipeCompleted(string name)
+    {
+        foreach (var step in recipeSteps)
+        {
+            if (step.stepName == name) return step.isCompleted;
+        }
+        return false;
+    }
+
     private void CheckOverallProgress()
     {
         bool isAllDone = true;
@@ -111,25 +179,17 @@ public class WiringManager : MonoBehaviour
         if (isAllDone)
         {
             Debug.Log("CHUẨN XÁC! ĐÃ HOÀN THÀNH TOÀN BỘ CÁC BƯỚC NỐI DÂY.");
-            OnAllWiringCompleted?.Invoke(); // Kích hoạt các script khác (Mở khóa nút nạp code PLC)
+            OnAllWiringCompleted?.Invoke();
         }
     }
 
-    // Thêm hàm này vào trong class WiringManager
     public void SyncUIText()
     {
         List<string> names = new List<string>();
         List<bool> statuses = new List<bool>();
 
-        // Lặp qua danh sách công thức của bạn. 
-        // Đổi tên 'recipeSteps' thành tên List thực tế trong script của bạn
         foreach (var recipe in recipeSteps)
         {
-            // LƯU Ý QUAN TRỌNG: 
-            // Bạn cần thay đổi '.stepName' và '.isCompleted' thành tên biến mô tả chữ 
-            // và biến lưu trạng thái đúng/sai thực tế bên trong class Recipe của bạn.
-
-            // Ví dụ, giả sử tên công thức là recipe.recipeName
             names.Add(recipe.stepName);
             statuses.Add(recipe.isCompleted);
         }

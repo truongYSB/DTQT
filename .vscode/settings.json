@@ -67,5 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "DTQT.slnx"
+    "dotnet.defaultSolution": "DTQT.slnx",
+    "liveServer.settings.port": 5501
 }

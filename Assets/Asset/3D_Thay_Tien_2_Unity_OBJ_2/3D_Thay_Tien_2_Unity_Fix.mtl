@@ -1,0 +1,122 @@
+# Blender 5.0.1 MTL File: '3D_Thay_Tien_2_Unity_Fix.blend'
+# www.blender.org
+
+newmtl Bottom_Case.001
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Ns C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Case_Roughness.1001.jpg
+map_refl C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Case_Metallic.1001.jpg
+map_Bump -bm 1.000000 C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Case_Normal.1001.jpg
+
+newmtl Bottom_Case.002
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Ns C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Case_Roughness.1002.jpg
+map_refl C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Case_Metallic.1002.jpg
+map_Bump -bm 1.000000 C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Case_Normal.1002.jpg
+
+newmtl Bottom_Case.003
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Ns C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Case_Roughness.1003.jpg
+map_refl C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Case_Metallic.1003.jpg
+map_Bump -bm 1.000000 C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Case_Normal.1003.jpg
+
+newmtl Bottom_Case.004
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Ns C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Case_Roughness.1004.jpg
+map_refl C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Case_Metallic.1004.jpg
+map_d C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Case_Alpha.1004.jpg
+map_Bump -bm 1.000000 C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Case_Normal.1004.jpg
+
+newmtl Bottom_Gear_Inside.001
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Ns C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Gear_Inside_Roughness.1001.jpg
+map_refl C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Gear_Inside_Metallic.1001.jpg
+map_d C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Gear_Inside_Alpha.1001.jpg
+map_Bump -bm 1.000000 C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Gear_Inside_Normal.1001.jpg
+
+newmtl Bottom_Gear_Inside.002
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Ns C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Gear_Inside_Roughness.1002.jpg
+map_refl C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Gear_Inside_Metallic.1002.jpg
+map_d C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Gear_Inside_Alpha.1002.jpg
+map_Bump -bm 1.000000 C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Gear_Inside_Normal.1002.jpg
+
+newmtl Bottom_Gear_Inside.003
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Ns C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Gear_Inside_Roughness.1003.jpg
+map_refl C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Gear_Inside_Metallic.1003.jpg
+map_d C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Gear_Inside_Alpha.1003.jpg
+map_Bump -bm 1.000000 C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Bottom_Gear_Inside_Normal.1003.jpg
+
+newmtl Top_Case.001
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Ns C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Top_Case_Roughness.1001.jpg
+map_refl C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Top_Case_Metallic.1001.jpg
+map_d C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Top_Case_Alpha.1001.jpg
+map_Bump -bm 1.000000 C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Top_Case_Normal.1001.jpg
+
+newmtl Top_Case.002
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Ns C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Top_Case_Roughness.1002.jpg
+map_refl C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Top_Case_Metallic.1002.jpg
+map_Bump -bm 1.000000 C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Top_Case_Normal.1002.jpg
+
+newmtl Top_Case.003
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Ns C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Top_Case_Roughness.1003.jpg
+map_refl C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Top_Case_Metallic.1003.jpg
+map_d C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Top_Case_Alpha.1003.jpg
+map_Bump -bm 1.000000 C:/Users/Admin/Documents/Adobe/Adobe Substance 3D Painter/export/3D_Thay_Tien2_Fixed/Top_Case_Normal.1003.jpg

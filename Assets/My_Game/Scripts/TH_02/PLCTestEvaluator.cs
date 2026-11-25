@@ -65,7 +65,7 @@ public class PLCTestEvaluator : MonoBehaviour
     private IEnumerator RunTestCasesRoutine()
     {
         CodeGrader.Instance.ProcessLocalTestResult("TEST_START");
-        Debug.Log("🚀 BẮT ĐẦU CHẠY TEST CASE ĐÁNH GIÁ LADDER...");
+        // Debug.Log("🚀 BẮT ĐẦU CHẠY TEST CASE ĐÁNH GIÁ LADDER...");
 
         WaitForSeconds stepDelay = new WaitForSeconds(1.0f);
 
@@ -123,7 +123,8 @@ public class PLCTestEvaluator : MonoBehaviour
         if (!CheckExpected(false, false, "Nhấn Stop M2 -> Kết thúc")) yield break;
         yield return stepDelay;
 
-        Debug.Log("🎉 CHÚC MỪNG! HỌC SINH ĐẠT ĐIỂM TỐI ĐA.");
+        // Debug.Log("🎉 CHÚC MỪNG! HỌC SINH ĐẠT ĐIỂM TỐI ĐA.");
+        WebLog.Action("Đã vượt qua bài kiểm tra Điều khiển đèn", "TEST_PASSED");
         CodeGrader.Instance.ProcessLocalTestResult("TEST_PASSED");
     }
 
@@ -149,7 +150,7 @@ public class PLCTestEvaluator : MonoBehaviour
         // 3. Nếu Timeout, báo lỗi và đánh rớt ngay lập tức
         if (!isActionCompleted)
         {
-            Debug.LogWarning($"⚠️ [TIMEOUT] Cụm lệnh {batchCommand} không nhận được phản hồi sau {timeoutLimit}s!");
+            // Debug.LogWarning($"⚠️ [TIMEOUT] Cụm lệnh {batchCommand} không nhận được phản hồi sau {timeoutLimit}s!");
             CodeGrader.Instance.ProcessLocalTestResult($"TEST_FAILED_Lỗi kết nối phần cứng (Đã quá {timeoutLimit}s)");
         }
     }
@@ -158,12 +159,13 @@ public class PLCTestEvaluator : MonoBehaviour
     {
         if (isY1On == expectY1 && isY2On == expectY2)
         {
-            Debug.Log($"   ✅ PASS: {stepName}");
+            // Debug.Log($"   ✅ PASS: {stepName}");
             return true;
         }
         else
         {
-            Debug.LogWarning($"   ❌ FAILED: {stepName}. Mong đợi: (Y1={expectY1}, Y2={expectY2}). Thực tế: (Y1={isY1On}, Y2={isY2On})");
+            // Debug.LogWarning($"   ❌ FAILED: {stepName}. Mong đợi: (Y1={expectY1}, Y2={expectY2}). Thực tế: (Y1={isY1On}, Y2={isY2On})");
+            WebLog.Error($"Chấm điểm lỗi: {stepName}. Mong đợi: (Y1={expectY1}, Y2={expectY2}). Thực tế: (Y1={isY1On}, Y2={isY2On})", "TEST_FAILED");
             CodeGrader.Instance.ProcessLocalTestResult($"TEST_FAILED_Lỗi ở kịch bản: {stepName}");
             return false;
         }

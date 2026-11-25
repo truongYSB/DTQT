@@ -38,11 +38,11 @@ public class CircuitManager : MonoBehaviour
         {
             if (stepStatuses[i])
             {
-                uiText += $"<color=#22C55E><sprite=0></color> {stepNames[i]}\n";
+                uiText += $"<color=#22C55E><sprite=2></color> {stepNames[i]}\n";
             }
             else
             {
-                uiText += $"<sprite=1> {stepNames[i]}\n";
+                uiText += $"<sprite=3> {stepNames[i]}\n";
             }
         }
 

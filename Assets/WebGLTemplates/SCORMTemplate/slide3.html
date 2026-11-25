@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slide 3 - Hướng dẫn nối dây</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #e5e7eb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .slide-container {
+            width: 100%;
+            max-width: 1100px;
+            background-color: #fafafa;
+            background-image:
+                linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            padding: 50px 30px 80px 30px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header & Title */
+        .slide-header-top {
+            display: flex;
+            justify-content: space-between;
+            color: #666;
+            font-size: 13px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .main-title-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .main-title-container svg {
+            width: 28px;
+            height: 28px;
+            color: #b31b1b;
+            margin-right: 15px;
+        }
+
+        .main-title {
+            color: #a81c1c;
+            font-size: 24px;
+            font-weight: 800;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        /* Layout 2 cột */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+        }
+
+        /* CỘT TRÁI: Danh sách hướng dẫn nối dây */
+        .instruction-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .step-item {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+            /* Bỏ cursor: pointer và hiệu ứng hover vì đây chỉ là text đọc */
+        }
+
+        .step-number {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #e8f0fe;
+            color: #1a73e8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 700;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .step-text {
+            flex-grow: 1;
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        /* CỘT PHẢI: Khung chứa Video */
+        .video-container {
+            background: #000;
+            /* Nền đen cho video */
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            height: 450px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border: 1px solid #eee;
+        }
+
+        .video-badge {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(232, 240, 254, 0.9);
+            color: #1a73e8;
+            padding: 6px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid #1a73e8;
+            z-index: 10;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Tùy chỉnh hiển thị video */
+        .video-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* Nút điều hướng dưới cùng */
+        .nav-buttons {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            right: 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn {
+            background-color: #b31b1b;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            border: none;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn:hover {
+            background-color: #8a1515;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slide-container">
+        <!-- Header -->
+        <div class="slide-header-top">
+            <span>Bài thực hành</span>
+            <span>Lập trình điều khiển đèn trên PLC</span>
+        </div>
+
+        <div class="main-title-container">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            <h1 class="main-title">HƯỚNG DẪN NỐI DÂY ĐIỀU KHIỂN</h1>
+        </div>
+
+        <!-- Nội dung 2 cột -->
+        <div class="content-grid">
+
+            <!-- Cột trái: Hướng dẫn thao tác nối dây -->
+            <div class="instruction-list">
+                <!-- Bước 1 -->
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <div class="step-text"><strong>Chọn điểm đầu:</strong> Click vào chân đấu nối thứ nhất.</div>
+                </div>
+
+                <!-- Bước 2 -->
+                <div class="step-item">
+                    <div class="step-number">2</div>
+                    <div class="step-text"><strong>Chọn điểm cuối:</strong> Click tiếp vào chân đấu nối thứ hai để tạo
+                        liên kết.</div>
+                </div>
+
+                <!-- Kết quả Đúng -->
+                <div class="step-item" style="border-left: 4px solid #34a853;">
+                    <div class="step-number" style="background-color: #e6f4ea; color: #1e8e3e; border: none;">✓</div>
+                    <div class="step-text"><strong>Nối đúng:</strong> Dây điện 3D thực tế sẽ xuất hiện trên mô hình.
+                    </div>
+                </div>
+
+                <!-- Kết quả Sai -->
+                <div class="step-item" style="border-left: 4px solid #ea4335;">
+                    <div class="step-number" style="background-color: #fce8e6; color: #d93025; border: none;">✕</div>
+                    <div class="step-text"><strong>Nối sai:</strong> Một đường kẻ đỏ sẽ hiện lên báo lỗi và tự động biến
+                        mất sau vài giây.</div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Video hướng dẫn -->
+            <div class="video-container">
+                <div class="video-badge">Video mô phỏng đấu nối</div>
+
+                <!-- 
+                  Thuộc tính biến video thành dạng GIF:
+                  autoplay: tự chạy
+                  loop: lặp đi lặp lại
+                  muted: tắt tiếng (Bắt buộc để autoplay hoạt động)
+                  playsinline: phát mượt trên các trình duyệt mobile
+                -->
+                <video src="tutorial_DigitalTwin.mp4" autoplay loop muted playsinline></video>
+
+            </div>
+        </div>
+
+        <!-- Điều hướng -->
+        <div class="nav-buttons">
+            <button class="btn" onclick="window.location.href='slide2.html'">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 12H5"></path>
+                    <path d="M12 19l-7-7 7-7"></path>
+                </svg>
+                Quay lại
+            </button>
+            <button class="btn" onclick="window.location.href='slide4.html'">
+                Tiếp theo
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="M12 5l7 7-7 7"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+</body>
+
+</html>

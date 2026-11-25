@@ -69,7 +69,7 @@ public class CodeGrader : MonoBehaviour
             if (kiemTraButton != null) kiemTraButton.interactable = false;
             if (nopCodeButton != null) nopCodeButton.interactable = false;
             if (loadingPanel != null) loadingPanel.SetActive(true);
-            if (feedbackText != null) feedbackText.text = "Đang kiểm tra kịch bản phần cứng...";
+            // if (feedbackText != null) feedbackText.text = "Đang kiểm tra kịch bản phần cứng...";
 
             // 3. Gọi kịch bản test
             PLCTestEvaluator.Instance.StartEvaluation();
@@ -105,7 +105,7 @@ public class CodeGrader : MonoBehaviour
 
         if (feedbackText != null)
         {
-            feedbackText.text = $"<color=green>Đã nộp bài! Điểm cao nhất của bạn là: {bestWebScore}/10</color>";
+            // feedbackText.text = $"<color=green>Đã nộp bài! Điểm cao nhất của bạn là: {bestWebScore}/10</color>";
         }
 
         // =====================================
@@ -138,7 +138,7 @@ public class CodeGrader : MonoBehaviour
         if (loadingPanel != null) loadingPanel.SetActive(false);
         if (kiemTraButton != null) kiemTraButton.interactable = true;
         if (nopCodeButton != null) nopCodeButton.interactable = true;
-        if (feedbackText != null) feedbackText.text = "<color=yellow>Đã hủy quá trình kiểm tra.</color>";
+        // if (feedbackText != null) feedbackText.text = "<color=yellow>Đã hủy quá trình kiểm tra.</color>";
     }
 
     private IEnumerator ShowWarningRoutine()
@@ -164,7 +164,7 @@ public class CodeGrader : MonoBehaviour
         if (msg == "TEST_PASSED")
         {
             logicScore = 50;
-            if (feedbackText != null) feedbackText.text = "<color=green>Logic PLC hoạt động chính xác!</color>";
+            // if (feedbackText != null) feedbackText.text = "<color=green>Logic PLC hoạt động chính xác!</color>";
 
             if (StepManager.Instance != null)
             {
@@ -177,7 +177,7 @@ public class CodeGrader : MonoBehaviour
         {
             logicScore = 0;
             string errorReason = msg.Replace("TEST_FAILED_", "");
-            if (feedbackText != null) feedbackText.text = $"<color=red>Mạch sai logic: {errorReason}</color>";
+            // if (feedbackText != null) feedbackText.text = $"<color=red>Mạch sai logic: {errorReason}</color>";
         }
 
         UpdateScoreDisplay();
