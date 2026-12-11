@@ -38,7 +38,7 @@
       <!-- Đường kẻ ngang phân cách -->
       <hr class="sidebar-divider" />
 
-      <!-- Phần Menu bọc các nút (Dùng để căn giữa nút theo chiều dọc) -->
+      <!-- Phần Menu bọc các nút -->
       <div class="sidebar-menu">
 
         <!-- Nút Hướng Dẫn -->
@@ -100,7 +100,7 @@
         </div>
       </div>
       <!-- ĐƯA KHỐI MASTER POPUP VÀO BÊN TRONG UNITY WRAPPER TẠI ĐÂY -->
-      <div id="master-popup" style="display: none;">
+      <div id="master-popup">
         <!-- <iframe id="dynamic-content" src="" frameborder="0"></iframe> -->
       </div>
     </div>
@@ -152,7 +152,7 @@
     let currentPopupUrl = "";
 
     // ----------------------------------------------------
-    // HÀM MỚI: Cập nhật màu sắc cho Menu đang chọn
+    // Cập nhật màu sắc cho Menu đang chọn
     // ----------------------------------------------------
     function setActiveMenu(clickedBtn) {
       if (!clickedBtn) return;
@@ -162,42 +162,48 @@
 
       // 2. Thêm class 'active' cho nút vừa được bấm
       clickedBtn.classList.add('active');
-      // 3. THÊM DÒNG NÀY: Hủy trạng thái focus của nút để tránh lỗi phím Space
+      // 3. Hủy trạng thái focus của nút để tránh lỗi phím Space
       clickedBtn.blur();
     }
 
-    // ----------------------------------------------------
-    // CẬP NHẬT HÀM: toggleMasterPopup (thêm tham số btnElement)
-    // ----------------------------------------------------
+  // Hàm hỗ trợ ép focus bàn phím vào iframe Guacamole
+    function focusGuacamole(iframe) {
+      if (!iframe) return;
+      iframe.focus();
+      if (iframe.contentWindow) {
+        iframe.contentWindow.focus();
+      }
+    }
+
     function toggleMasterPopup(url, btnElement) {
       const popup = document.getElementById('master-popup');
 
       // 1. KHI ĐÓNG POPUP (Nếu bấm lại đúng nút đang mở)
-      if (popup.style.display === 'block' && currentPopupUrl === url) {
+      if (popup.classList.contains('is-open') && currentPopupUrl === url) {
         if (currentPopupUrl === 'http://103.238.69.131:8080/gxworks2/#/') {
           if (typeof window.unityInstance !== 'undefined') {
             window.unityInstance.SendMessage('PLCManager', 'RequestSyncFromWeb');
           }
         }
 
-        popup.style.display = 'none';
+        popup.classList.remove('is-open');
         currentPopupUrl = "";
 
         const allIframes = popup.querySelectorAll('iframe');
-        allIframes.forEach(fr => fr.style.display = 'none');
+        allIframes.forEach(fr => fr.classList.remove('is-active'));
 
         if (typeof window.unityInstance !== 'undefined') {
           window.unityInstance.SendMessage('WebGLInput', 'EnableInput');
         }
 
-        // Khi đóng popup, đổi màu menu quay về nút "Trang Chủ" (nút đầu tiên)
+        // Khi đóng popup, đổi màu menu quay về nút "Thực Hành"
         setActiveMenu(document.querySelectorAll('.side-btn')[1]);
         return;
       }
 
       // 2. KHI MỞ HOẶC CHUYỂN ĐỔI POPUP
       const allIframes = popup.querySelectorAll('iframe');
-      allIframes.forEach(fr => fr.style.display = 'none');
+      allIframes.forEach(fr => fr.classList.remove('is-active'));
 
       let targetIframe = popup.querySelector(`iframe[data-url="${url}"]`);
 
@@ -205,22 +211,35 @@
         targetIframe = document.createElement('iframe');
         targetIframe.src = url;
         targetIframe.setAttribute('data-url', url);
+        targetIframe.setAttribute('tabindex', '0');
+        targetIframe.setAttribute('allow', 'clipboard-read; clipboard-write');
         targetIframe.frameBorder = "0";
+
+        // Tự động trả focus mỗi khi rê chuột từ ngoài vào lại iframe
+        targetIframe.addEventListener('mouseenter', () => {
+          focusGuacamole(targetIframe);
+        });
+
         popup.appendChild(targetIframe);
       }
 
-      targetIframe.style.display = 'block';
+      targetIframe.classList.add('is-active');
       currentPopupUrl = url;
-      popup.style.display = 'block';
+      popup.classList.add('is-open');
 
       if (typeof window.unityInstance !== 'undefined') {
         window.unityInstance.SendMessage('WebGLInput', 'DisableInput');
       }
 
-      // Đổi màu cho nút vừa bấm
+      // Đổi màu cho nút vừa bấm (hàm này có clickedBtn.blur())
       if (btnElement) {
         setActiveMenu(btnElement);
       }
+
+      // Trả focus bàn phím về Guacamole ngay sau khi blur nút sidebar
+      setTimeout(() => {
+        focusGuacamole(targetIframe);
+      }, 100);
     }
 
     // ----------------------------------------------------
@@ -237,10 +256,11 @@
     }
 
     // Tự động mở Hướng Dẫn khi load trang web
-    window.addEventListener('DOMContentLoaded', () => {
-      const guideBtn = document.querySelectorAll('.side-btn')[0]; // Nút Hướng Dẫn là nút đầu tiên
-      if (guideBtn) {
-        toggleMasterPopup('docs.html', guideBtn);
+    window.addEventListener('click', (e) => {
+      const popup = document.getElementById('master-popup');
+      if (popup.classList.contains('is-open') && !e.target.closest('.side-btn')) {
+        const activeIframe = popup.querySelector(`iframe[data-url="${currentPopupUrl}"]`);
+        focusGuacamole(activeIframe);
       }
     });
   </script>

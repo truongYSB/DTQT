@@ -54,22 +54,33 @@ public class CircuitManager : MonoBehaviour
     // ===============================================
     public void OnAllWiringSuccessfullyDone()
     {
+        bool wasStep1Done = isStep1Done;
+
         // 1. Cập nhật cờ nội bộ
         isStep1Done = true;
 
-        // 2. Cập nhật điểm ngay lập tức cho UI
+        if (!wasStep1Done && ScoreReporter.Instance != null)
+        {
+            ScoreReporter.Instance.ReportProgress(5f);
+        }
+
+        // 2. Cập nhật điểm ngay lập tức cho UI (hỗ trợ cả bài Đèn và bài Motor)
         if (CodeGrader.Instance != null)
         {
             CodeGrader.Instance.UpdateScoreDisplay();
         }
+        if (CodeGrader_Motor.Instance != null)
+        {
+            CodeGrader_Motor.Instance.UpdateScoreDisplay();
+        }
 
-        // 3. Yêu cầu StepManager tự động duyệt lại danh sách 'steps' (gọi EvaluateStep của Step1_Wiring)
+        // 3. Yêu cầu StepManager tự động duyệt lại danh sách 'steps'
         if (StepManager.Instance != null)
         {
             StepManager.Instance.CheckAllSteps();
         }
 
-        Debug.Log("Nối dây hoàn tất! Đã kích hoạt StepManager tự kiểm tra tiến độ.");
+        // Debug.Log("Nối dây hoàn tất! Đã kích hoạt StepManager tự kiểm tra tiến độ.");
     }
 
     public void SimulateLoadPLCProgram()

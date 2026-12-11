@@ -19,9 +19,14 @@ public class CodeGrader_Motor : MonoBehaviour
     public GameObject warningPanel;
     public GameObject resultPanel;
 
+    [Header("--- NỘI DUNG HƯỚNG DẪN BƯỚC 2 ---")]
+    [TextArea(3, 6)]
+    public string step2GuideContent = "Bạn đã hoàn thành Bước 1 (Đấu nối mạch).\nTiếp theo ở Bước 2: Hãy nạp chương trình điều khiển động cơ bước xuống PLC và nhấn nút Kiểm tra để hệ thống đánh giá.";
+
     private int wiringScore = 0;
     private int logicScore = 0;
     private float bestWebScore = 0f;
+    private bool hasShownStep2Guide = false;
 
     void Awake()
     {
@@ -41,12 +46,23 @@ public class CodeGrader_Motor : MonoBehaviour
 
     public void UpdateScoreDisplay()
     {
-        wiringScore = (CircuitManager.Instance != null && CircuitManager.Instance.isStep1Done) ? 50 : 0;
+        bool isStep1Done = (CircuitManager.Instance != null && CircuitManager.Instance.isStep1Done);
+        wiringScore = isStep1Done ? 50 : 0;
         int totalScore = wiringScore + logicScore;
 
         if (scoreText != null)
         {
             scoreText.text = $"<color=#2eb556><size=90>{totalScore}</size></color>/100";
+        }
+
+        // Hiện panel hướng dẫn Bước 2 đúng 1 lần khi hoàn thành Bước 1
+        if (isStep1Done && !hasShownStep2Guide)
+        {
+            hasShownStep2Guide = true;
+            if (LabPopupUI.Instance != null)
+            {
+                LabPopupUI.Instance.ShowStep2Guide(step2GuideContent);
+            }
         }
     }
 
@@ -63,14 +79,30 @@ public class CodeGrader_Motor : MonoBehaviour
             if (kiemTraButton != null) kiemTraButton.interactable = false;
             if (nopCodeButton != null) nopCodeButton.interactable = false;
             if (loadingPanel != null) loadingPanel.SetActive(true);
-            
-            // if (feedbackText != null) feedbackText.text = "Đang chạy thực nghiệm động cơ...";
 
             PLCTestEvaluator_Motor.Instance.StartEvaluation();
         }
     }
 
+    // Bấm nút "Nộp bài" -> hiện Panel xác nhận dùng chung
     public void OnNopCodeButtonClicked()
+    {
+        wiringScore = (CircuitManager.Instance != null && CircuitManager.Instance.isStep1Done) ? 50 : 0;
+        int currentTotalScore = wiringScore + logicScore;
+        float currentWebScore = currentTotalScore / 10f;
+        float finalScoreToSend = Mathf.Max(bestWebScore, currentWebScore);
+
+        if (LabPopupUI.Instance != null)
+        {
+            LabPopupUI.Instance.ShowConfirmSubmit(finalScoreToSend, ExecuteSubmit);
+        }
+        else
+        {
+            ExecuteSubmit();
+        }
+    }
+
+    private void ExecuteSubmit()
     {
         wiringScore = (CircuitManager.Instance != null && CircuitManager.Instance.isStep1Done) ? 50 : 0;
         int currentTotalScore = wiringScore + logicScore;
@@ -83,11 +115,10 @@ public class CodeGrader_Motor : MonoBehaviour
             ScoreReporter.Instance.ReportScore(bestWebScore, "Sinh viên chủ động nộp bài.");
         }
 
-        if (feedbackText != null) 
-            // feedbackText.text = $"<color=green>Đã nộp bài! Điểm cao nhất của bạn là: {bestWebScore}/10</color>";
-
         if (resultScoreText != null)
-            // resultScoreText.text = $"<size=80>{bestWebScore}</size> / 10\nĐiểm số đã được lưu vào hệ thống.";
+        {
+            resultScoreText.text = $"<size=40>{bestWebScore:0.#}</size> / 10\nĐiểm số đã được lưu vào hệ thống.";
+        }
 
         if (resultPanel != null) resultPanel.SetActive(true);
         else if (loadingPanel != null) loadingPanel.SetActive(true);
@@ -101,7 +132,6 @@ public class CodeGrader_Motor : MonoBehaviour
         if (loadingPanel != null) loadingPanel.SetActive(false);
         if (kiemTraButton != null) kiemTraButton.interactable = true;
         if (nopCodeButton != null) nopCodeButton.interactable = true;
-        // if (feedbackText != null) feedbackText.text = "<color=yellow>Đã hủy quá trình kiểm tra.</color>";
     }
 
     private IEnumerator ShowWarningRoutine()
@@ -124,7 +154,6 @@ public class CodeGrader_Motor : MonoBehaviour
         if (msg == "TEST_PASSED")
         {
             logicScore = 50;
-            // if (feedbackText != null) feedbackText.text = "<color=green>Hoàn hảo! Động cơ chạy chính xác 3200 xung.</color>";
 
             if (StepManager.Instance != null)
             {
@@ -137,7 +166,6 @@ public class CodeGrader_Motor : MonoBehaviour
         {
             logicScore = 0;
             string errorReason = msg.Replace("TEST_FAILED_", "");
-            // if (feedbackText != null) feedbackText.text = $"<color=red>{errorReason}</color>";
         }
 
         UpdateScoreDisplay();

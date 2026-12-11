@@ -43,7 +43,7 @@ public class WireDragController : MonoBehaviour
 
         // 3. KHI NHẢ CHUỘT (Hoàn thành hoặc Hủy)
         if (Input.GetMouseButtonUp(0) && isDragging)
-        {
+        {   
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
             // Kiểm tra xem lúc nhả chuột có trúng một cổng cắm nào không
             if (Physics.Raycast(ray, out RaycastHit hit, 100f, terminalLayer))

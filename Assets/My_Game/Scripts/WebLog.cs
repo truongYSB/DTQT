@@ -25,7 +25,7 @@ public static class WebLog
 #if UNITY_WEBGL && !UNITY_EDITOR
         SendLogToWeb(kind, message, code ?? "", dataJson ?? "", plc);
 #else
-        Debug.Log($"[WebLog] {kind} {code}: {message} {dataJson}");
+        // Debug.Log($"[WebLog] {kind} {code}: {message} {dataJson}");
 #endif
     }
 }

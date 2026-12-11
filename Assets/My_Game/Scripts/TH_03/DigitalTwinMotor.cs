@@ -10,6 +10,10 @@ public class DigitalTwinMotor : MonoBehaviour
     public Vector3 rotationAxis = Vector3.forward; // Đổi thành Vector3.up nếu model xoay quanh trục Y
     public int pulsesPerRevolution = 1600;
 
+    [Header("--- ÂM THANH MOTOR ---")]
+    public AudioSource motorAudioSource;
+    public AudioClip motorSpinClip;
+
     [Header("--- DỮ LIỆU TỪ GATEWAY ---")]
     public bool isMotorBusy = false;
     public int targetPulses = 3200; // D100
@@ -17,11 +21,19 @@ public class DigitalTwinMotor : MonoBehaviour
     
     public int cumulativePulses = 0; 
     private float currentAngle = 0f;
-    private Coroutine spinCoroutine; // Quản lý tiến trình đếm giờ tự động
+    private Coroutine spinCoroutine;
 
     void Awake()
     {
         if (Instance == null) Instance = this;
+
+        if (motorAudioSource != null)
+        {
+            motorAudioSource.loop = true;
+            motorAudioSource.playOnAwake = false;
+            if (motorSpinClip != null)
+                motorAudioSource.clip = motorSpinClip;
+        }
     }
 
     void Start()
@@ -36,8 +48,31 @@ public class DigitalTwinMotor : MonoBehaviour
 
     void OnDisable()
     {
+        StopMotorSound();
+
         if (PLCManager.Instance != null)
             PLCManager.Instance.OnRawMessageReceived -= ParsePLCData;
+    }
+
+    private void PlayMotorSound()
+    {
+        if (motorAudioSource == null) return;
+        if (motorSpinClip != null && motorAudioSource.clip != motorSpinClip)
+            motorAudioSource.clip = motorSpinClip;
+
+        if (motorAudioSource.clip != null && !motorAudioSource.isPlaying)
+        {
+            motorAudioSource.loop = true;
+            motorAudioSource.Play();
+        }
+    }
+
+    private void StopMotorSound()
+    {
+        if (motorAudioSource != null && motorAudioSource.isPlaying)
+        {
+            motorAudioSource.Stop();
+        }
     }
 
     private void ParsePLCData(string msg)
@@ -58,16 +93,15 @@ public class DigitalTwinMotor : MonoBehaviour
 
         if (cleanMsg == "M100_ON")
         {
-            // Bắt đầu trình đếm ngược quay tự động của Unity
             if (spinCoroutine != null) StopCoroutine(spinCoroutine);
             spinCoroutine = StartCoroutine(AutoSpinRoutine());
         }
         else if (cleanMsg == "M100_OFF")
         {
-            // Chỉ can thiệp nếu sinh viên chủ động GẠT TẮT nút bấm giữa chừng
             if (isMotorBusy && spinCoroutine != null)
             {
                 StopCoroutine(spinCoroutine);
+                StopMotorSound();
                 isMotorBusy = false;
                 cumulativePulses += targetPulses;
                 targetPulses = 0;
@@ -75,7 +109,6 @@ public class DigitalTwinMotor : MonoBehaviour
         }
     }
 
-    // TỰ ĐỘNG TÍNH THỜI GIAN VÀ QUAY
     private IEnumerator AutoSpinRoutine()
     {
         isMotorBusy = true;
@@ -83,19 +116,19 @@ public class DigitalTwinMotor : MonoBehaviour
         float timeToSpin = 0f;
         if (frequency > 0)
         {
-            // Tính số giây cần quay = Tổng số xung / Tần số
             timeToSpin = (float)Mathf.Abs(targetPulses) / frequency;
         }
 
         if (timeToSpin > 0)
         {
+            PlayMotorSound();
+
             float angleDelta = ((float)targetPulses / pulsesPerRevolution) * 360f;
-            float speed = angleDelta / timeToSpin; // Độ/giây
+            float speed = angleDelta / timeToSpin;
             float elapsed = 0f;
 
             float targetAngle = currentAngle + angleDelta;
 
-            // Xoay chuẩn xác từng khung hình theo đúng số giây đã tính
             while (elapsed < timeToSpin)
             {
                 elapsed += Time.deltaTime;
@@ -107,13 +140,13 @@ public class DigitalTwinMotor : MonoBehaviour
                 yield return null;
             }
 
-            // Ép dính góc quay chính xác ở khung hình cuối
             currentAngle = targetAngle;
             if (motorTransform != null)
                 motorTransform.localRotation = Quaternion.Euler(rotationAxis * currentAngle);
+
+            StopMotorSound();
         }
 
-        // TỰ ĐỘNG DỪNG KHI HẾT GIỜ (Bất chấp độ trễ của Gateway)
         isMotorBusy = false;
         cumulativePulses += targetPulses;
         targetPulses = 0;

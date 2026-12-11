@@ -4,8 +4,6 @@ mergeInto(LibraryManager.library, {
         var brokerUrl = UTF8ToString(brokerUrlStr);
         var topic = UTF8ToString(topicStr);
 
-        console.log("🛠 Đang thử kết nối MQTT tới URL: " + brokerUrl);
-
         if (typeof window.mqtt === 'undefined') {
             console.error("❌ Lỗi: Không tìm thấy thư viện window.mqtt. Hãy kiểm tra lại file index.html!");
             return;

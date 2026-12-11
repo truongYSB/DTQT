@@ -84,13 +84,13 @@ public class WiringManager : MonoBehaviour
                 
                 if (step.isCompleted)
                 {
-                    Debug.Log("Dây này đã được nối rồi! Hủy dây kéo tay mới.");
+                    // Debug.Log("Dây này đã được nối rồi! Hủy dây kéo tay mới.");
                     Destroy(newWire.gameObject); 
                     return;
                 }
                 else
                 {
-                    Debug.Log($"Nối thành công bước: {step.stepName}");
+                    // Debug.Log($"Nối thành công bước: {step.stepName}");
                     step.isCompleted = true;
                     WebLog.Action($"Đấu dây thành công: {step.stepName}", "WIRE_CONNECT_SUCCESS");
                     
@@ -178,7 +178,7 @@ public class WiringManager : MonoBehaviour
 
         if (isAllDone)
         {
-            Debug.Log("CHUẨN XÁC! ĐÃ HOÀN THÀNH TOÀN BỘ CÁC BƯỚC NỐI DÂY.");
+            // Debug.Log("CHUẨN XÁC! ĐÃ HOÀN THÀNH TOÀN BỘ CÁC BƯỚC NỐI DÂY.");
             OnAllWiringCompleted?.Invoke();
         }
     }
