@@ -32,7 +32,7 @@ public class Wire : MonoBehaviour
         // Chốt vị trí dây nối giữa 2 cổng
         SetPositions(start.transform.position, end.transform.position);
         
-        // Gọi Manager để chấm điểm (như code ở phiên bản trước)
+        // Gọi Manager để chấm điểm
         WiringManager.Instance.ValidateNewWire(this);
     }
 

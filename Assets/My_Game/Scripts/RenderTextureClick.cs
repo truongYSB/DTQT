@@ -53,7 +53,7 @@ public class RenderTextureClick : MonoBehaviour, IPointerDownHandler, IDragHandl
         }
     }
 
-    // 2. KHI KÉO CHUỘT (Giữ nguyên)
+    // 2. KHI KÉO CHUỘT
     public void OnDrag(PointerEventData eventData)
     {
         if (currentDrawingWire != null && startingTerminal != null)
@@ -69,7 +69,7 @@ public class RenderTextureClick : MonoBehaviour, IPointerDownHandler, IDragHandl
         }
     }
 
-    // 3. KHI NHẢ CHUỘT (Giữ nguyên)
+    // 3. KHI NHẢ CHUỘT
     public void OnPointerUp(PointerEventData eventData)
     {
         if (currentDrawingWire != null)

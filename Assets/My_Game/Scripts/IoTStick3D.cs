@@ -65,7 +65,7 @@ public class IoTStick3D : MonoBehaviour
 
     public void ProcessClick()
     {
-        // 1. KHÔI PHỤC: Cảnh báo nếu chưa làm xong Bước 1/Bước 2
+        // 1. Cảnh báo nếu chưa làm xong Bước 1/Bước 2
         if (StepManager.Instance != null && !StepManager.Instance.CanInteractWithButtons())
         {
             if (CircuitManager.Instance != null)
@@ -79,7 +79,7 @@ public class IoTStick3D : MonoBehaviour
         bool targetState = !currentState;
 
         // ========================================================
-        // 2. [SỬA LỖI]: CHẶN THAO TÁC KHI MOTOR ĐANG QUAY
+        // 2. CHẶN THAO TÁC KHI MOTOR ĐANG QUAY
         // ========================================================
         if (DigitalTwinMotor.Instance != null && DigitalTwinMotor.Instance.isMotorBusy)
         {
